@@ -27,6 +27,8 @@
 - `public/media/jackets/` 存放封面缩略图。`data/jackets.json` 记录 Steam 公开商店图路径，`data/other-covers.json` 记录其他缩略图的原地址和尺寸。编号或路径不匹配时不会复用旧图。PS5 盘面来源、版本说明见 `data/ps5-disc-artwork.json`。无法载入图片时使用游戏标题或标志制作的山水封套。
 - 导航插画以蛋白为原型，用图像生成工具制作。字体子集的 OFL 许可放在 `public/loft/`。各游戏美术、商标与截图所含游戏内容的权利归相应权利人。
 
+- 本地封套加载前会预留与成图相同的高度。常规 Steam 立绘按 2:3 排版，其他比例和 Switch 实体盒图的尺寸放在 `data/case-sizes.json`。图片替换时由测试核对尺寸。
+
 ## 私人编辑工作台
 
 配套编辑器源代码位于私有仓库 `Llugaes/game-journal-studio`；公开网站只承担阅读展示。工作台保存后通过 GitHub App 提交内容并触发本仓库 Pages 发布。

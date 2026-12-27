@@ -56,8 +56,13 @@ def check(browser, base, width):
     def hold(route):
         pending.append(route)
     page.route(pattern,hold)
+    jacket = '**/media/jackets/steam-3259780.webp'
+    page.route(jacket,hold)
     visit(page, base, 'game=steam-3259780')
     page.locator('.spoiler summary').first.click()
+    cover = page.locator('.case-cover > img')
+    assert cover.evaluate('img=>img.naturalWidth===0')
+    reserved = page.locator('.game-case').evaluate('el=>el.offsetHeight')
     # Intrinsic dimensions must reserve the space even before a slow image arrives.
     heights = page.locator('.review-markdown img[width][height]').evaluate_all(
         'imgs=>imgs.map(i=>Math.round(i.getBoundingClientRect().height))')
@@ -65,6 +70,7 @@ def check(browser, base, width):
     while pending:
         pending.pop().continue_()
     page.unroute(pattern,hold)
+    page.unroute(jacket,hold)
     link = page.locator('.more-reading a').first
     link.scroll_into_view_if_needed()
     link.focus()
@@ -73,6 +79,9 @@ def check(browser, base, width):
     page.wait_for_selector('.game-detail .back-link:has-text("上一盒")')
     page.locator('.back-link').click()
     page.wait_for_selector('.spoiler[open]')
+    assert abs(page.evaluate('window.scrollY') - scroll) < 5
+    cover.evaluate('img=>img.decode()')
+    assert page.locator('.game-case').evaluate('el=>el.offsetHeight') == reserved
     assert abs(page.evaluate('window.scrollY') - scroll) < 5
     page.reload(wait_until='domcontentloaded')
     page.wait_for_selector('.spoiler')

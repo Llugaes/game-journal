@@ -136,6 +136,21 @@ test('每份缩略封面有明确的同一游戏来源，展示时不按同名�
   }
 })
 
+test('未加载的游戏盒按已核实的图片比例占位，防止阅读时跳动', async () => {
+  const sizes = await json('data/case-sizes.json')
+  const keys = new Set()
+  for (const dir of ['jackets', 'box-art']) {
+    for (const name of await readdir('public/media/' + dir)) {
+      const path = 'media/' + dir + '/' + name
+      const { width, height } = await sharp('public/' + path).metadata()
+      if (dir === 'jackets' && width * 3 === height * 2) continue
+      keys.add(path)
+      assert.deepEqual(sizes[path], [width, height], path)
+    }
+  }
+  assert.deepEqual(keys, new Set(Object.keys(sizes)))
+})
+
 test('公开游戏和照片的 ID 适合分享，图片按 ID 独立定位', async () => {
   const games = (await json('public/journal-data.json')).games
   const uniqueIds = (items) => {

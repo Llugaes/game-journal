@@ -6,6 +6,17 @@ import { studioOf } from '../lib/box-branding'
 import { useCaseArtwork } from '../lib/useCaseArtwork'
 import { PlatformBrand } from './PlatformBrand'
 import { Ps5DiscPrint } from './Ps5DiscPrint'
+import sizes from '../../data/case-sizes.json'
+
+const coverSizes: Readonly<Record<string, number[]>> = sizes
+function coverRatio(src: string) {
+  const root = assetUrl('media/')
+  if (!src.startsWith(root)) return
+  const file = 'media/' + src.slice(root.length)
+  // Local Steam capsules are 2:3. Other artwork retains its own proportions.
+  const dims = coverSizes[file] ?? (file.startsWith('media/jackets/') ? [2, 3] : null)
+  return dims ? 'auto ' + dims[0] + ' / ' + dims[1] : undefined
+}
 
 export function GameCase({ game }: { game: JournalGame }) {
   const [open, setOpen] = useState(true)
@@ -46,6 +57,7 @@ export function GameCase({ game }: { game: JournalGame }) {
               <img
                 key={face}
                 src={face}
+                style={{ aspectRatio: coverRatio(face) }}
                 alt=""
                 fetchPriority="high"
                 onError={box || nintendo ? () => setFaceFailed(true) : stock.onError}
