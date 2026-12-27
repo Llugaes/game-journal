@@ -35,8 +35,20 @@ def check(browser, base, width):
     page.wait_for_selector('dialog[open]', state='hidden')
     assert page.url.endswith('#game=steam-1030300')
 
+    pending = []
+    pattern = '**/media/reviews/**'
+    def hold(route):
+        pending.append(route)
+    page.route(pattern,hold)
     visit(page, base, 'game=steam-3259780')
     page.locator('.spoiler summary').first.click()
+    # Intrinsic dimensions must reserve the space even before a slow image arrives.
+    heights = page.locator('.review-markdown img[width][height]').evaluate_all(
+        'imgs=>imgs.map(i=>Math.round(i.getBoundingClientRect().height))')
+    assert heights and min(heights)>0, heights
+    while pending:
+        pending.pop().continue_()
+    page.unroute(pattern,hold)
     link = page.locator('.more-reading a').first
     link.scroll_into_view_if_needed()
     link.focus()

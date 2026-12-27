@@ -514,6 +514,9 @@
   margin: 24px auto;
   border-radius: 5px;
 }
+.review-markdown img[width][height] {
+  width: 100%;
+}
 .review-markdown a {
   color: var(--accent);
 }
