@@ -1,0 +1,227 @@
+{
+  "psn-ppsa08340-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202306/1219/1c7b75d8ed9271516546560d219ad0b22ee0a263b4537bd8.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa27836-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202605/1308/79a186e6a055909cfeb66264230ad3d76915587b0269cd0d.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "steam-1020790": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1020790/library_600x900_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1030300": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1030300/93637c34351160eaa7d7ff0cce69cb4312abb819/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1161770": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1161770/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1172710": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1172710/a831468f7e9c5ff7cd83b154257947d1190a4138/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1217060": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1217060/fecb71f0b96345ef294858ac00a68b4a5a37b965/library_capsule_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1248130": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1248130/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1292790": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1292790/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1357610": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1357610/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1361210": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1361210/9bfbd134692bd2caa8a28847f48f1a80c9408148/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1405490": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1405490/library_600x900_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1623730": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1623730/8d31d86616d5113128d4c60ca703b9cf7e6193a1/library_capsule_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1641480": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1641480/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1912000": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1912000/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1928420": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1928420/31f79978b3a63fce76f08dfd6fd2e8477c73ad72/library_capsule_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-1974050": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1974050/72eb7825e1a0021cdb0df5ee625260c2f1e80d83/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-2277820": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2277820/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-2285240": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2285240/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-2585120": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2585120/7168f5def04152708301dc60a2dece51cb0ac032/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-3065170": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3065170/69bedfc8a657f5c0d259487ae9c6fd6531f70082/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-3130330": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3130330/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-322330": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/322330/2e4cf0e0b8a122d93c0535b098cb272e687848a7/library_capsule_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-3273240": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3273240/c4ad8a79061dfbe177aad56a7401bb98cedd731c/library_600x900_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-3280350": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3280350/9b523fd411eeaefe80f238489745325a1cd2317f/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-361420": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/361420/74d9d4e449b2f9b44b4c19ad6fdb16fcf4c97076/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-3920660": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3920660/7ea09c07b0567fb25dae1167dcc10e7bd7749cbd/capsule_616x353_schinese_2x.jpg",
+    "w": 1232,
+    "h": 706
+  },
+  "steam-4038930": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4038930/aed9dbf13c7eb91dabda7f4781a7b0b83fc0bf91/capsule_616x353_schinese_2x.jpg",
+    "w": 1232,
+    "h": 706
+  },
+  "steam-460870": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/460870/capsule_616x353.jpg",
+    "w": 616,
+    "h": 353
+  },
+  "steam-517710": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/517710/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-552500": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/552500/54a7de937ef37ebae81b1f89c0122953b23355c9/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-553850": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/553850/301eff830eba56a4e684354b73f70dd80bf6e372/library_capsule_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-570": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/570/6cddc26cb124bd87d3fbacd58cd83ba33e4cb0e7/library_capsule_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-627690": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/627690/ea5fe2fb2868b6976be9973b8d64301c7c783a20/library_capsule_schinese_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-641990": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/641990/library_600x900_2x.jpg",
+    "w": 600,
+    "h": 900
+  },
+  "steam-671210": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/671210/portrait.png",
+    "w": 600,
+    "h": 900
+  },
+  "switch-01006b601380e000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/9f4523ee68b04facbfb9ce5b86f5aa5e_512",
+    "w": 512,
+    "h": 512
+  },
+  "switch-0100770008dd8000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/046443bf675d410f83f6f065fd459dd9_512",
+    "w": 512,
+    "h": 512
+  },
+  "switch-01007ef00011e000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/c66f10e0806841d9b6d02ed10a19f786_512",
+    "w": 512,
+    "h": 512
+  },
+  "switch-0100d9f01d474000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/00ed63d662fd42aba5627735d5c611a9_512",
+    "w": 512,
+    "h": 512
+  },
+  "switch-0100eca01db0c000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/9b4ef74c97624f97b2f0fa7cdab69085_512",
+    "w": 512,
+    "h": 512
+  },
+  "switch-0100f43008c44000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/aa62993462d44926aeec232cf62ffdb0_512",
+    "w": 512,
+    "h": 512
+  },
+  "switch-0100ff500e34a000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/071c63847e7a4de0ad6badb245d55fba_512",
+    "w": 512,
+    "h": 512
+  },
+  "switch-040074a01bf12000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/afbeb40f8f9a49afa13dda6273e5891f_512",
+    "w": 512,
+    "h": 512
+  },
+  "switch-0400be80238d4000": {
+    "src": "https://atum-img-lp1.cdn.nintendo.net/i/c/690680b8bef74ea8b989a51e1827331b_512",
+    "w": 512,
+    "h": 512
+  }
+}

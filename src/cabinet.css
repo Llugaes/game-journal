@@ -1,7 +1,3 @@
-/* Hallmark · built: Hallmark · redesign: full · shape: app screen · theme: existing paper and ink, with olive cabinetry · signature: pull a game from the shelf */
-/* Critique · Keep the platform bands and titles aligned, with game names readable on narrow, solid-colour spines. */
-/* The shelf now links from every spine. Scores, summaries and the former featured review are available inside their cases. */
-
 :root {
   --cabinet-white: #fffcf5;
   --cabinet-ink: #162b21;
@@ -72,34 +68,6 @@
   --spine-bone: #e2d3b9;
   --spine-moss: #3f5748;
 }
-
-html, body { overflow-x: clip; }
-main:has(> .shelf-page) { width: 100%; }
-.shelf-page { width: min(100%, 1552px); margin-inline: auto; padding: 52px clamp(16px, 1.5vw, 24px) 72px; color: var(--cabinet-ink); }
-.shelf-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--cabinet-line); }
-.shelf-heading h1 { min-width: 0; margin: 0; overflow-wrap: break-word; text-wrap: balance; font: 700 clamp(36px, 5vw, 66px)/1.1 var(--cabinet-serif); }
-.shelf-heading p { margin: 12px 0 0; color: var(--cabinet-muted); font: 400 16px/1.55 var(--cabinet-serif); }
-.shelf-inventory { display: flex; align-items: center; gap: 12px; color: var(--cabinet-muted); white-space: nowrap; }
-.shelf-inventory strong { color: var(--cabinet-ink); font: 700 36px/1 var(--cabinet-serif); font-variant-numeric: tabular-nums; }
-.shelf-inventory span { font: 400 12px/1.55 var(--cabinet-sans); }
-
-.shelf-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, 136px) minmax(100px, 120px) auto; align-items: end; gap: 12px; margin-top: 20px; }
-.shelf-tools label { display: grid; min-width: 0; gap: 8px; color: var(--cabinet-muted); font: 600 13px/1.3 var(--cabinet-sans); }
-.shelf-tools input, .shelf-tools select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--cabinet-control-line); border-radius: 4px; color: var(--cabinet-ink); background: var(--cabinet-white); font: 400 16px/1.3 var(--cabinet-sans); }
-.shelf-tools input::placeholder { color: var(--cabinet-muted); opacity: 1; }
-.search-field { position: relative; }
-.search-field svg { position: absolute; inset: 12px auto auto 12px; width: 20px; height: 20px; pointer-events: none; }
-.search-field input { padding-inline-start: 40px; }
-.content-filters { display: flex; padding: 3px; border: 1px solid var(--cabinet-line); border-radius: 4px; }
-.content-filters button { min-height: 36px; border: 0; border-radius: 2px; padding: 4px 12px; background: transparent; color: var(--cabinet-muted); font: 600 13px/1.4 var(--cabinet-sans); white-space: nowrap; }
-.content-filters button[aria-pressed="true"] { color: var(--cabinet-white); background: var(--cabinet-backing); }
-.content-filters button:active, .reset-filters:active { color: var(--cabinet-white); background: var(--cabinet-pc); }
-.shelf-page :is(input, select, button):focus-visible { outline: 3px solid var(--cabinet-focus); outline-offset: 2px; }
-.cabinet-guide { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; color: var(--cabinet-muted); font: 400 13px/1.5 var(--cabinet-sans); }
-.guide-pointer { display: inline-flex; gap: 8px; align-items: center; }
-.guide-pointer::before { content: ''; width: 9px; height: 12px; border: 1px solid var(--cabinet-brass); border-inline-start-width: 3px; border-radius: 1px; }
-.reset-filters { min-height: 44px; padding: 4px; border: 0; background: transparent; color: var(--cabinet-muted); text-decoration: underline; text-underline-offset: 3px; }
-
 .game-cabinet {
   --cabinet-spine-height: 310px;
   --cabinet-cap-height: 74px;
@@ -150,10 +118,6 @@ main:has(> .shelf-page) { width: 100%; }
     linear-gradient(to bottom, var(--cabinet-shadow), transparent 20px, transparent calc(100% - var(--cabinet-plank)), var(--cabinet-wood-light) calc(100% - var(--cabinet-plank)), var(--cabinet-wood) calc(100% - 15px), var(--cabinet-wood-dark) 100%) 0 0 / 100% var(--cabinet-bay) repeat-y;
 }
 .cabinet-slot { position: relative; flex: 0 0 auto; height: var(--cabinet-bay); display: grid; align-items: end; padding-bottom: var(--cabinet-plank); min-width: 0; }
-.shelf-empty { min-height: 232px; padding: 32px 16px; display: grid; align-content: center; justify-items: center; text-align: center; color: var(--cabinet-gold); }
-.shelf-empty strong { font: 700 25px/1.3 var(--cabinet-serif); }
-.shelf-empty p { margin: 12px 0 0; font: 400 14px/1.5 var(--cabinet-sans); }
-
 [data-case] {
   /* Front proportions belong to the open case. Shelf spines have their own scale. */
   --case-width: 135;
@@ -683,19 +647,6 @@ main:has(> .shelf-page) { width: 100%; }
 .game-case[data-case="vita"] .case-recess { top: 73%; aspect-ratio: 1; }
 .game-case[data-case="vita"] .case-media--card { aspect-ratio: 23 / 28; }
 @keyframes open-game-case { from { transform: rotateY(174deg); } to { transform: rotateY(0); } }
-
-.game-detail .detail-title { min-width: 0; border: 0; padding-bottom: 0; }
-.game-detail { padding-top: clamp(24px, 4vw, 52px); }
-.game-detail .detail-title h1 { min-width: 0; overflow-wrap: break-word; text-wrap: balance; font-size: clamp(29px, 4vw, 53px); }
-.detail-title .detail-summary { margin: 12px 0; }
-.game-detail .detail-rating { flex-wrap: wrap; gap: 8px 16px; }
-.game-detail .gallery-jump { min-height: 44px; margin: 0; }
-.game-detail .back-link { min-height: 44px; }
-.back-link > span { font-size: 1.35em; }
-.game-detail .detail-layout { margin-top: 20px; }
-.game-detail .detail-layout > article { min-width: 0; }
-.game-detail .detail-aside { align-self: start; margin-top: 20px; }
-.game-detail .detail-aside dt { color: var(--cabinet-muted); }
 .score-breakdown { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .score-breakdown .score-bars { min-width: min(100%, 180px); }
 .score-overall { display: grid; justify-items: center; gap: 4px; min-width: 0; font: 700 13px/1.4 var(--cabinet-sans); }
@@ -703,10 +654,6 @@ main:has(> .shelf-page) { width: 100%; }
 .score-evidence summary:focus-visible { outline: 2px solid var(--cabinet-focus); outline-offset: 2px; }
 
 @media (max-width: 800px) {
-  .shelf-page { padding-top: 32px; }
-  .shelf-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shelf-search, .content-filters { grid-column: 1 / -1; }
-  .content-filters button { flex: 1; min-height: 40px; }
   .cabinet-year { grid-template-columns: 1fr; }
   .shelf-plaque { display: flex; align-items: baseline; gap: 8px; justify-self: start; margin: 12px 12px 0; padding: 4px 0; border-block-start: 0; }
   .shelf-plaque h2 { font-size: 20px; }
@@ -714,15 +661,8 @@ main:has(> .shelf-page) { width: 100%; }
   .case-display { gap: 24px; }
 }
 @media (max-width: 620px) {
-  .shelf-heading { gap: 8px; }
-  .shelf-heading p { font-size: 14px; }
-  .shelf-inventory { display: grid; gap: 4px; justify-items: end; text-align: right; }
-  .shelf-inventory strong { font-size: 29px; }
-  .shelf-inventory span { font-size: 11px; }
   .game-cabinet { border-width: 5px; }
   .cabinet-row { padding-inline: 6px; }
-  .case-display { grid-template-columns: minmax(0, 1fr); }
-  .case-display .game-case { margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spine-shell, .game-spine::before { transition: none; }

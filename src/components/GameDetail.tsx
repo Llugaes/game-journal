@@ -1,77 +1,240 @@
-import { useState } from 'react'
-import Markdown from 'react-markdown'
 import type { JournalGame } from '../types'
 import { assetUrl, platformOf, platforms, recordedDate, reviewsOf, scoresOf } from '../lib/journal'
+import { hrefFor } from '../lib/pages'
 import { studioOf } from '../lib/box-branding'
 import { ScorePanel } from './ScorePanel'
 import { GameCase } from './GameCase'
 import { RecommendationBadge } from './RecommendationBadge'
 import { ScreenshotViewer } from './ScreenshotViewer'
+import { Icon } from './JournalHeader'
+import { Reading } from './Reading'
+import { Recent } from './Recent'
 
-export function GameDetail({ game, onBack }: { game: JournalGame; onBack: () => void }) {
-  const [viewerIndex, setViewerIndex] = useState<number | null>(null)
+function jump(id: string) {
+  const target = document.getElementById(id)
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView({ block: 'start' })
+}
+
+type DetailProps = {
+  game: JournalGame
+  onBack: () => void
+  backTitle: string
+  photo: string | null
+  onPhoto: (id: string) => void
+}
+export function GameDetail({ game, onBack, backTitle, photo, onPhoto }: DetailProps) {
   const reviews = reviewsOf(game)
   const screenshots = game.screenshots || []
+  const viewerIndex = screenshots.findIndex((shot) => shot.id === photo)
   const scores = scoresOf(game)
   const studio = studioOf(game)
-  return <section className="game-detail">
-    <button className="back-link" onClick={onBack}><span aria-hidden="true">‹</span> 返回游戏柜</button>
-    <div className="case-display">
-      <GameCase key={game.id} game={game} />
-      <header className="detail-title">
-        <h1 id="game-detail-title" tabIndex={-1}>{game.title}</h1>
-        {game.originalTitle && game.originalTitle !== game.title && <p className="original-title">{game.originalTitle}</p>}
-        {game.summary && <p className="detail-summary">{game.summary}</p>}
-        <div className="detail-rating"><RecommendationBadge verdict={reviews[0]?.verdict} compact />{screenshots.length > 0 && <button className="gallery-jump" onClick={() => document.getElementById('screenshots')?.scrollIntoView()}>查看 {screenshots.length} 张截图</button>}</div>
-      </header>
-    </div>
-    <div className="detail-layout"><article>
-      <ScorePanel scores={scores} />
-      {reviews.map((review, index) => <section className="review-copy" key={review.id || index}>
-        <h2>{review.title || '游戏评测'}</h2>
-        <div className="source-meta">
-          {review.edited && <span>在游记修订</span>}
-          {review.source && <a href={review.source.url} target="_blank" rel="noreferrer">{review.source.authorName} · Steam 原文 ↗</a>}
-          {review.postedAt && <span>发布于 {review.postedAt}</span>}
-          {review.updatedAt && review.updatedAt !== review.postedAt && <span>更新于 {review.updatedAt}</span>}
-          {review.playtimeAtReview && <span>评测时 {review.playtimeAtReview} 小时</span>}
-          {reviews.length > 1 && <RecommendationBadge verdict={review.verdict} compact />}
+  const platform = platformOf(game)
+  const tags = game.categories.filter((tag) => tag !== platforms[platform])
+  const hasPages = !!(reviews.length || screenshots.length || game.notes.length)
+  const store =
+    game.steamAppId && /^\d+$/.test(game.steamAppId)
+      ? 'https://store.steampowered.com/app/' + game.steamAppId + '/'
+      : ''
+  // Already public on Steam. Keep only a link until imported and approved here.
+  const external =
+    !reviews.length &&
+    ['steam-4115450', 'steam-2909400'].includes(game.id) &&
+    game.steamAppId &&
+    game.id === 'steam-' + game.steamAppId
+      ? 'https://steamcommunity.com/profiles/76561198256716552/recommended/' + game.steamAppId + '/'
+      : ''
+  const headings = reviews.flatMap((review, i) =>
+    review.format === 'markdown'
+      ? Array.from(review.content.matchAll(/^##\s+([^\n]+)/gm), (match) => ({ title: match[1], i }))
+      : []
+  )
+  return (
+    <section className="game-detail">
+      <div className="display-area">
+        <div className="wrap">
+          <div className="detail-ribbon">
+            <button className="back-link" onClick={onBack}>
+              <Icon name="left" />
+              返回{backTitle}
+            </button>
+            {hasPages && (
+              <a href={hrefFor('journey', { for: game.id })} className="text-link">
+                这款游戏的游历 <Icon name="arrow" />
+              </a>
+            )}
+          </div>
+          <div className="case-display">
+            <GameCase key={game.id} game={game} />
+            <header className="detail-title">
+              <div className="detail-kicker">
+                {platforms[platform]}
+                {studio && <span>{studio.name}</span>}
+                {game.id.startsWith('psn-') && <span>{game.id.slice(4).toUpperCase()}</span>}
+              </div>
+              <h1 id="game-detail-title" tabIndex={-1}>
+                {game.title}
+              </h1>
+              {game.originalTitle && game.originalTitle !== game.title && (
+                <p className="original-title">{game.originalTitle}</p>
+              )}
+              {game.summary && <p className="detail-summary">{game.summary}</p>}
+              <div className="detail-rating">
+                {reviews[0]?.verdict && <RecommendationBadge verdict={reviews[0].verdict} compact />}
+                {game.status && <span>{game.status}</span>}
+                {tags.length > 0 && <span>{tags.join(' · ')}</span>}
+              </div>
+              <dl className="playtime">
+                {game.playtime && (
+                  <div>
+                    <dt>入柜时长</dt>
+                    <dd>{game.playtime}</dd>
+                  </div>
+                )}
+                {recordedDate(game) && (
+                  <div>
+                    <dt>{game.lastPlayedAt ? '上次游玩记录' : '最近记录'}</dt>
+                    <dd>{game.lastPlayedAt || recordedDate(game)}</dd>
+                  </div>
+                )}
+              </dl>
+              <Recent id={game.id} />
+              <div className="detail-actions">
+                {reviews.length > 0 && (
+                  <button onClick={() => jump('review-0')}>
+                    <Icon name="book" />
+                    读评测
+                  </button>
+                )}
+                {screenshots.length > 0 && (
+                  <button className="gallery-jump" onClick={() => jump('screenshots')}>
+                    <Icon name="camera" />
+                    查看 {screenshots.length} 张截图
+                  </button>
+                )}
+                {external && (
+                  <a className="external-review" href={external} target="_blank" rel="noreferrer">
+                    读我的 Steam 评测 <Icon name="out" />
+                  </a>
+                )}
+                {store && (
+                  <a href={store} target="_blank" rel="noreferrer">
+                    Steam 商店 <Icon name="out" />
+                  </a>
+                )}
+              </div>
+            </header>
+          </div>
         </div>
-        {review.format === 'markdown' ? <div className="review-markdown"><Markdown skipHtml components={{
-          img: ({ src, alt }) => {
-            if (!src || (!(src.startsWith('https://')) && (!/^\/?(?:media|covers)\/[a-zA-Z0-9_./-]+$/.test(src) || src.includes('..') || src.includes('//')))) return null
-            return <img src={assetUrl(src)} alt={alt || ''} loading="lazy" />
-          },
-        }}>{review.content}</Markdown></div> : <p>{review.title && review.content.startsWith(`${review.title}\n`) ? review.content.slice(review.title.length).trimStart() : review.content}</p>}
-      </section>)}
-      {screenshots.length > 0 && <section className="screenshot-gallery" id="screenshots">
-        <h2>留下的画面 <span>{screenshots.length}</span></h2>
-        <p className="gallery-intro">截图和当时写下的话。点击图片可查看大图。</p>
-        <div className="screenshot-grid">{screenshots.map((shot, index) => <figure key={shot.id}>
-          <button className="screenshot-open" onClick={() => setViewerIndex(index)} aria-label={`查看 ${game.title} 的第 ${index + 1} 张截图大图`}>
-            <img src={assetUrl(shot.src)} alt={shot.caption || shot.title || `${game.title} 的游戏截图`} width={shot.width} height={shot.height} loading="lazy" />
-          </button>
-          <figcaption>
-            <div className="source-meta"><time>{shot.date}</time>{shot.source && <a href={shot.source.url} target="_blank" rel="noreferrer">{shot.source.authorName} · Steam 原图 ↗</a>}</div>
-            {shot.title && <h3>{shot.title}</h3>}
-            {shot.caption && shot.caption !== shot.title && <p>{shot.caption}</p>}
-            {shot.comments.map(comment => <blockquote key={comment.id}><p>{comment.content}</p>{comment.createdAt && <time>{comment.createdAt.slice(0, 10)}</time>}</blockquote>)}
-          </figcaption>
-        </figure>)}</div>
-      </section>}
-      {game.notes.length > 0 && <section className="note-timeline"><h2>游玩随笔 <span>{game.notes.length}</span></h2>
-        {game.notes.slice().sort((a, b) => b.date.localeCompare(a.date)).map(note => <article className="timeline-note" key={note.id}><time>{note.date}</time><div><h3>{note.title || '一则游玩记录'}</h3><p>{note.feeling}</p>{note.moment && <blockquote>{note.moment}</blockquote>}</div></article>)}
-      </section>}
-    </article><aside className="detail-aside">
-      <dl><div><dt>平台</dt><dd>{platforms[platformOf(game)]}</dd></div>
-        {studio && <div><dt>开发商</dt><dd>{studio.name}</dd></div>}
-        <div><dt>分类</dt><dd>{game.categories.join('、') || '未分类'}</dd></div>
-        {game.status && <div><dt>游玩状态</dt><dd>{game.status}</dd></div>}
-        {game.playtime && <div><dt>游玩时长</dt><dd>{game.playtime}</dd></div>}
-        <div><dt>最近记录</dt><dd>{recordedDate(game) || '—'}</dd></div>
-        <div><dt>内容</dt><dd>{reviews.length} 篇评测 · {screenshots.length} 张截图</dd></div>
-      </dl>
-    </aside></div>
-    {viewerIndex !== null && <ScreenshotViewer shots={screenshots} initialIndex={viewerIndex} title={game.title} onClose={() => setViewerIndex(null)} />}
-  </section>
+      </div>
+      {hasPages || scores.length ? (
+        <div className={'wrap detail-layout' + (scores.length || headings.length ? '' : ' simple')}>
+          <aside className="detail-aside">
+            <ScorePanel scores={scores} />
+            {headings.length > 1 && (
+              <nav className="toc" aria-label="文章目录">
+                <h3>文内目录</h3>
+                {headings.map(({ title, i }, n) => (
+                  <button
+                    key={n}
+                    onClick={() => {
+                      const heading = [
+                        ...document.querySelectorAll<HTMLElement>(`#review-${i} .review-markdown :is(h2,summary)`),
+                      ].find((el) => el.textContent === title)
+                      heading?.scrollIntoView({ block: 'start' })
+                    }}
+                  >
+                    {title}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </aside>
+          <article>
+            {reviews.map((review, index) => (
+              <Reading key={review.id || index} review={review} index={index} multiple={reviews.length > 1} />
+            ))}
+            {screenshots.length > 0 && (
+              <section className="screenshot-gallery" id="screenshots" tabIndex={-1}>
+                <div className="section-top">
+                  <h2>留下的画面</h2>
+                  <a className="text-link" href={hrefFor('album', { for: game.id })}>
+                    去相册 <Icon name="arrow" />
+                  </a>
+                </div>
+                <div className="screenshot-grid">
+                  {screenshots.map((shot, index) => (
+                    <figure key={shot.id}>
+                      <button
+                        className="screenshot-open print"
+                        onClick={() => onPhoto(shot.id)}
+                        aria-label={`查看 ${game.title} 的第 ${index + 1} 张截图大图`}
+                      >
+                        <img
+                          src={assetUrl(shot.src)}
+                          alt={shot.caption || shot.title || game.title + ' 的游戏截图'}
+                          width={shot.width}
+                          height={shot.height}
+                          loading="lazy"
+                        />
+                      </button>
+                      <figcaption>
+                        <div className="source-meta">
+                          <time>{shot.date}</time>
+                          {shot.source && (
+                            <a href={shot.source.url} target="_blank" rel="noreferrer">
+                              Steam 原图 ↗
+                            </a>
+                          )}
+                        </div>
+                        {shot.title && <h3>{shot.title}</h3>}
+                        {shot.caption && shot.caption !== shot.title && <p>{shot.caption}</p>}
+                        {shot.comments.map((comment) => (
+                          <blockquote key={comment.id}>
+                            <p>{comment.content}</p>
+                            {comment.createdAt && <time>{comment.createdAt.slice(0, 10)}</time>}
+                          </blockquote>
+                        ))}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
+            {game.notes.length > 0 && (
+              <section className="note-timeline">
+                <h2>游玩随笔</h2>
+                {game.notes
+                  .slice()
+                  .sort((a, b) => b.date.localeCompare(a.date))
+                  .map((note) => (
+                    <article key={note.id}>
+                      <time>{note.date}</time>
+                      <h3>{note.title}</h3>
+                      <p>{note.feeling}</p>
+                      {note.moment && <blockquote>{note.moment}</blockquote>}
+                    </article>
+                  ))}
+              </section>
+            )}
+          </article>
+        </div>
+      ) : (
+        <div className="wrap next-case">
+          <a className="text-link" href={hrefFor('shelf', { platform })}>
+            再看看 {platforms[platform]} 的游戏 <Icon name="arrow" />
+          </a>
+        </div>
+      )}
+      {viewerIndex >= 0 && (
+        <ScreenshotViewer
+          inCase
+          photos={screenshots.map((shot) => ({ game, shot }))}
+          initialIndex={viewerIndex}
+          onChange={onPhoto}
+          onClose={() => onPhoto('')}
+        />
+      )}
+    </section>
+  )
 }

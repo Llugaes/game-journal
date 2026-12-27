@@ -1,19 +1,27 @@
-# 游记 Game Journal
+# 蛋白的游戏快乐屋 · 游戏柜
 
-一个独立、纯静态的个人游戏博客。它公开展示游戏架、公开随笔与评测；日常碎碎念由配套的 `game-journal` Skill 在对话中整理后写入仓库。
+[首页](https://llugaes.github.io/)　[游戏柜](https://llugaes.github.io/game-journal/)　[游历](https://llugaes.github.io/game-journal/#journey)　[相册](https://llugaes.github.io/game-journal/#album)
 
 ## 功能
 
-- 游戏柜按最近记录日期倒序摆放，可按平台、分类和内容筛选。鼠标悬停时，整盒会沿着自己的格子轻轻滑出，点击或用键盘打开后可查看评测、随笔与截图。
+- 游戏柜可以看封面、盒脊或清单。按最近记录日期倒序摆放，能搜游戏名、评测正文、图说和随笔，按平台、年份、分类和内容筛选。随机抽取只在筛选结果中进行。
+- 游历按发表日期、随笔日期和截图日期排序。同一天、同一款游戏的独立截图放在一组，文章插图留在正文。无日期的评测归入「未标日期」。
+- 点开游戏盒可以看盘面、卡带、DBGN 评分和原文，支持开合。相册支持左右键、手机滑动与 Esc。筛选条件和具体图片可直接分享。陈列方式、开关灯设置保存在当前浏览器中。
 - 盒型支持 Steam、PC、PS2、PS4、PS5、PS Vita、Switch 和 Switch 2。给主机记录添加一个对应的平台分类即可选择盒型；有 Steam App ID 的游戏默认用 Steam 盒，平台不明时用通用盒。
 - 开盒后优先展示平台提供的完整封面。补充的本地 Steam 封面可存为 `public/media/steam/cover-<AppID>.webp`。
 - 盒脊顶部标记平台，底部显示 Steam 商店列出的首位开发商。有已核实的标志就用标志，缺标志时显示名称。
-- 蓝色点赞表示推荐，红色倒赞表示不推荐；同时保留文字结论
-- 盒脊底栏展示小评分章，详情把 DBGN 总评、分项和评分原话放在盒子下方。截图画廊适配桌面双列和手机单列。
+- 评测保留推荐结论和原有评分。仅在公开站收录的正文中搜索。已核对出处、尚未导入的个别作品在详情页提供本人 Steam 原文入口。
 - 公开页没有浏览器编辑器；私密原始片段与发布决定留在 Agent 工作流中
 - 不需要服务端、数据库或账号
 
 平台图标来自 [Simple Icons](https://github.com/simple-icons/simple-icons) 和[任天堂官网](https://www.nintendo.com/jp/hardware/switch2/)。开发商名称取自 Steam 商店，厂标取自开发商官网、官方 Steam 页面或 Simple Icons。
+
+## 入口与来源
+
+- `#shelf&platform=ps5`、`#journey&for=steam-1030300`、`#album&for=steam-1030300` 是同一份公开数据的不同视图。旧的 `#game=...` 链接继续有效。可加 `&read=0` 直达第一篇评测，或加 `&photo=截图编号` 直达大图。
+- 入柜时长来自公开游记。游戏盒按平台编号匹配 [GitHub 近 14 天摘要](https://raw.githubusercontent.com/Llugaes/Llugaes/main/docs/now.json)，显示截至日期、已记录时长和数据是否完整。没有匹配或网络失败时仍可正常阅读。统计口径详见[完整记录](https://github.com/Llugaes/Llugaes/blob/main/docs/ACTIVITY.md)。
+- `public/media/jackets/` 存放封面缩略图。`data/jackets.json` 记录 Steam 公开商店图路径，`data/other-covers.json` 记录其他缩略图的原地址和尺寸。编号或路径不匹配时不会复用旧图。PS5 盘面来源、版本说明见 `data/ps5-disc-artwork.json`。无法载入图片时使用游戏标题或标志制作的山水封套。
+- 导航插画以蛋白为原型，用图像生成工具制作。字体子集的 OFL 许可放在 `public/loft/`。各游戏美术、商标与截图所含游戏内容的权利归相应权利人。
 
 ## 私人编辑工作台
 
@@ -28,21 +36,22 @@
 ## 开发
 
 ```bash
-npm install
+npm ci
+npm test
 npm run dev
 ```
 
 ## 发布
 
 ```bash
-npm run build
+npm run build -- --base /game-journal/
 ```
 
-将 `dist/` 部署到任意静态托管即可。
+项目页使用上面的路径。部署到域名根目录时可直接使用 `npm run build`。部署产物位于 `dist/`。
 
 推送到 `master` 会触发 GitHub Pages 工作流；工作流在 GitHub 上执行 `npm ci` 与 `npm run build`，再发布 `dist/`。项目页会自动使用仓库路径作为资源前缀，不需要在代码中写死仓库名。
 
-> Steam 不提供公开的“代用户发布评测”接口；本应用只生成并复制草稿，发布由用户在 Steam 内确认。
+> 公开站只展示已选内容。Steam 评测仍由本人在 Steam 内确认发布。
 
 ## Steam 内容搬运
 
@@ -50,7 +59,7 @@ npm run build
 
 更新清单时可运行 `node scripts/import-play-library.mjs <Steam已玩导出.json> <三平台活动快照.json> [Steam目录]`，再运行 `npm run journal:build`。Steam 导出包含账号、采集时间及带 App ID、名称、分钟数和最后游玩时间的条目。传入 Steam 目录可补充本机有时长的记录；商店未返回的条目按 `data/steam-delisted.json` 中从 Steam 客户端或官方公告核对的名称和类型判断。采集时复用有权限的 Steam API 入口，构建仅依赖已提交的游玩清单和 `data/case-covers.json`。
 
-当前配置为 Llugaes：111 篇公开评测、45 张截图，覆盖 23 款游戏，其中 27 张带原始说明，另有 1 条本人评论；东京幻都 4 张。仅保留本人文字。包含 39 张网页采集图和 6 张本机 Steam 公开上传记录补图。
+页面统计以构建后的公开数据为准，包含自行撰写的长文。当前选片有 45 张独立截图，覆盖 23 款游戏，其中 27 张带原始说明，另有 1 条本人评论。包含 39 张网页采集图和 6 张本机 Steam 公开上传记录补图。
 
 匿名公开图库显示 2,572 张，已登录客户端公开筛选显示 2,573 张（总库含非公开内容为 5,769 张）。Steam 的异常空页和 HTTP 429 尚未解决，登录客户端的部分游戏筛选也返回空页，未完成全库发现，不能宣称所有带文字截图都已收齐。当前保留固定选图，`discoverCaptions` 暂为 `false`。东京幻都的一条本人留言已从登录客户端核实原文并补入，未导入匿名页面的审核提示。
 

@@ -1,6 +1,74 @@
-type View = 'shelf' | 'notes' | 'about' | 'detail'
+import { assetUrl } from '../lib/journal'
+import { labels, type Page } from '../lib/pages'
 
-export function JournalHeader({ view, onChange }: { view: View; onChange: (view: 'shelf' | 'notes' | 'about') => void }) {
-  const items: Array<{ id: 'shelf' | 'notes' | 'about'; label: string }> = [{ id: 'shelf', label: '游戏柜' }, { id: 'notes', label: '随笔与截图' }, { id: 'about', label: '关于' }]
-  return <header className="site-header"><a className="wordmark" href="#top" onClick={() => onChange('shelf')}>游记</a><nav aria-label="主导航">{items.map(item => <button key={item.id} className={view === item.id || (view === 'detail' && item.id === 'shelf') ? 'active' : ''} onClick={() => onChange(item.id)}>{item.label}</button>)}</nav></header>
+export function Icon({ name, extra = '' }: { name: string; extra?: string }) {
+  return (
+    <svg className={`ico ${extra}`} aria-hidden="true">
+      <use href={assetUrl('loft/icons.svg#' + name)} />
+    </svg>
+  )
+}
+export function Logo() {
+  return (
+    <a className="word" href="../" aria-label="Llugaes 首页">
+      <img src={assetUrl('loft/danbai.svg')} alt="" />
+      <span>Llugaes</span>
+    </a>
+  )
+}
+export function JournalHeader({ view }: { view: Page }) {
+  return (
+    <header className={`mast${view === 'detail' ? '' : ' over'}`}>
+      <div className="wrap mast-inner">
+        <Logo />
+        <nav aria-label="主导航">
+          <a href="../">首页</a>
+          {Object.entries(labels).map(([id, text]) => (
+            <a
+              key={id}
+              href={'#' + id}
+              aria-current={view === id || (view === 'detail' && id === 'shelf') ? 'page' : undefined}
+            >
+              {text}
+            </a>
+          ))}
+          <a href="../#about">关于</a>
+        </nav>
+        <div className="site-tools">
+          <button
+            data-switch-light=""
+            aria-label={document.documentElement.dataset.light === 'off' ? '开灯，切换至浅色' : '关灯，切换至深色'}
+          >
+            <Icon name="moon" extra="moon" />
+            <Icon name="sun" extra="sun" />
+          </button>
+          <a href="https://github.com/Llugaes" aria-label="GitHub">
+            <Icon name="mark" />
+          </a>
+        </div>
+      </div>
+    </header>
+  )
+}
+export function Footer() {
+  return (
+    <footer className="foot">
+      <div className="wrap">
+        <Logo />
+        <a href="../house.html">互动小屋</a>
+        <a href="../#calendar">蛋白单机日历</a>
+        <a href="https://steamcommunity.com/profiles/76561198256716552/">Steam</a>
+        <a href="https://github.com/Llugaes">GitHub</a>
+        <button
+          className="end"
+          onClick={() => {
+            window.scrollTo(0, 0)
+            document.querySelector<HTMLElement>('.mast a')?.focus({ preventScroll: true })
+          }}
+        >
+          回顶部 ↑
+        </button>
+      </div>
+    </footer>
+  )
 }

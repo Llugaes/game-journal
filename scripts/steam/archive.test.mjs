@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { readFile, readdir } from 'node:fs/promises'
+import test from 'node:test'
+import { createServer } from 'vite'
+import sharp from 'sharp'
+
+const json = async (name) => JSON.parse(await readFile(name, 'utf8'))
+
+test('从游戏盒进入评测与相册，状态随链接传递', async (t) => {
+  const server = await createServer({
+    configFile: false,
+    logLevel: 'error',
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  })
+  t.after(() => server.close())
+  const { pageOf, hrefFor, collect, normal, searchIndex } = await server.ssrLoadModule('/src/lib/pages.ts')
+  for (const page of ['shelf', 'detail', 'journey', 'album']) {
+    const values =
+      page === 'detail' ? { game: 'steam-123', photo: 'steam-41' } : { q: '东亰 & ×', year: '', for: 'steam-123' }
+    const params = new URLSearchParams(hrefFor(page, values).slice(1))
+    assert.equal(pageOf(params), page)
+    assert.equal(params.has('year'), false)
+    for (const [key, value] of Object.entries(values)) if (value) assert.equal(params.get(key), value)
+  }
+  const shot = (id, day) => ({ id, date: '2025-08-' + day, title: '钢魂' })
+  const a = {
+    id: 'psn-aa',
+    title: '东亰',
+    categories: ['PS4'],
+    recordedAt: '2026-01-02',
+    notes: [],
+    review: { content: '试玩', postedAt: '2025-01-01', updatedAt: '2026-01-01' },
+    screenshots: [shot('1', '11'), shot('2', '11'), shot('3', '12')],
+  }
+  const b = {
+    id: 'psn-bb',
+    title: a.title,
+    categories: ['PS4'],
+    notes: [{ id: 'n', date: '2024-01-02', feeling: '通关' }],
+    screenshots: [shot('4', '11')],
+    reviews: [{ content: '   ' }, { content: '无日期' }],
+  }
+  const { entries, photos } = collect([a, b])
+  assert.deepEqual(
+    photos.map((x) => x.shot.id),
+    ['3', '1', '2', '4']
+  )
+  assert.deepEqual(
+    entries.filter((x) => x.kind === '截图').map((x) => [x.game.id, x.date, x.shots.length]),
+    [
+      ['psn-aa', '2025-08-12', 1],
+      ['psn-aa', '2025-08-11', 2],
+      ['psn-bb', '2025-08-11', 1],
+    ]
+  )
+  assert.deepEqual(
+    entries.filter((x) => x.kind === '评测').map((x) => [x.date, x.index]),
+    [
+      ['2025-01-01', 0],
+      ['', 1],
+    ]
+  )
+  assert.equal(entries.filter((x) => x.kind === '随笔').length, 1)
+  for (const term of ['东京', '试玩', '钢魂']) assert.ok(searchIndex(a).includes(normal(term)))
+  assert.deepEqual(collect([]), { entries: [], photos: [] })
+})
+
+test('每份缩略封面有明确的同一游戏来源，展示时不按同名游戏串图', async () => {
+  const jackets = await json('data/jackets.json'),
+    others = await json('data/other-covers.json')
+  const keys = [...Object.keys(jackets), ...Object.keys(others)]
+  const files = await readdir('public/media/jackets')
+  assert.equal(new Set(keys).size, keys.length)
+  assert.deepEqual(files.sort(), keys.map((id) => id + '.webp').sort())
+  for (const id of keys) {
+    assert.match(id, /^(steam|switch|psn)-[a-z0-9-]+$/)
+    if (jackets[id]) assert.ok(jackets[id].startsWith('/store_item_assets/steam/apps/' + id.slice(6) + '/'))
+    else {
+      const url = new URL(others[id].src)
+      assert.equal(url.protocol, 'https:')
+      assert.equal(url.search + url.hash + url.username + url.password, '')
+      if (id.startsWith('steam-')) assert.ok(url.pathname.includes('/apps/' + id.slice(6) + '/'))
+    }
+    const { format, width, height } = await sharp('public/media/jackets/' + id + '.webp').metadata()
+    assert.equal(format, 'webp', id)
+    assert.ok(width > 0 && height > 0, id)
+  }
+})
+
+test('公开游戏和照片的 ID 适合分享，图片按 ID 独立定位', async () => {
+  const games = (await json('public/journal-data.json')).games
+  const uniqueIds = (items) => {
+    const seen = new Set()
+    for (const { id } of items) {
+      assert.match(id, /^[a-z0-9-]+$/)
+      assert.ok(!seen.has(id), id)
+      seen.add(id)
+    }
+  }
+  uniqueIds(games)
+  const shots = games.flatMap((g) => g.screenshots || [])
+  uniqueIds(shots)
+  for (const s of shots) {
+    assert.match(s.src, /^media\/[A-Za-z0-9_/-]+\.(?:webp|jpg|png)$/)
+    const img = await sharp('public/' + s.src).metadata()
+    assert.deepEqual([s.width, s.height], [img.width, img.height], s.id)
+  }
+})
