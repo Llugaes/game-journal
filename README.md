@@ -18,6 +18,8 @@
 
 ## 入口与来源
 
+- `data/editions.json` 按已确认的编号关联同作不同平台、试玩版和不同地区的游戏盒。各自的时长、评测和截图保持独立。评测底部可按发表顺序翻前后篇。文章插图尺寸记录在 `data/review-sizes.json`，加载前预留位置，避免跳段。
+
 - `#shelf&platform=ps5`、`#journey&for=steam-1030300`、`#album&for=steam-1030300` 是同一份公开数据的不同视图。旧的 `#game=...` 链接继续有效。可加 `&read=0` 直达第一篇评测，或加 `&photo=截图编号` 直达大图。
 - 入柜时长来自公开游记。游戏盒按平台编号匹配 [GitHub 近 14 天摘要](https://raw.githubusercontent.com/Llugaes/Llugaes/main/docs/now.json)，显示截至日期、已记录时长和数据是否完整。没有匹配或网络失败时仍可正常阅读。统计口径详见[完整记录](https://github.com/Llugaes/Llugaes/blob/main/docs/ACTIVITY.md)。
 - `public/media/jackets/` 存放封面缩略图。`data/jackets.json` 记录 Steam 公开商店图路径，`data/other-covers.json` 记录其他缩略图的原地址和尺寸。编号或路径不匹配时不会复用旧图。PS5 盘面来源、版本说明见 `data/ps5-disc-artwork.json`。无法载入图片时使用游戏标题或标志制作的山水封套。
@@ -48,6 +50,8 @@ npm run build -- --base /game-journal/
 ```
 
 项目页使用上面的路径。部署到域名根目录时可直接使用 `npm run build`。部署产物位于 `dist/`。
+
+可选的浏览回归使用 Python Playwright 和 Chromium。在预览服务启动后执行 `python scripts/check-browser.py http://localhost:4173/game-journal/`，检查单一页面、版本切换、相册返回和长文阅读位置。也可以指定线上地址。已有 Chromium 时可用环境变量 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 选择可执行文件。
 
 推送到 `master` 会触发 GitHub Pages 工作流；工作流在 GitHub 上执行 `npm ci` 与 `npm run build`，再发布 `dist/`。项目页会自动使用仓库路径作为资源前缀，不需要在代码中写死仓库名。
 

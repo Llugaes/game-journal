@@ -2,6 +2,9 @@ import Markdown from 'react-markdown'
 import { assetUrl } from '../lib/journal'
 import type { JournalReview } from '../types'
 import { RecommendationBadge } from './RecommendationBadge'
+import sizes from '../../data/review-sizes.json'
+
+const imageSizes: Readonly<Record<string, number[]>> = sizes
 
 function MarkdownCopy({ content }: { content: string }) {
   return (
@@ -15,7 +18,8 @@ function MarkdownCopy({ content }: { content: string }) {
               (!/^\/?(?:media|covers)\/[a-zA-Z0-9_./-]+$/.test(src) || src.includes('..') || src.includes('//')))
           )
             return null
-          return <img src={assetUrl(src)} alt={alt || ''} loading="lazy" />
+          const [width, height] = imageSizes[src] || []
+          return <img src={assetUrl(src)} width={width} height={height} alt={alt || ''} loading="lazy" />
         },
         a: ({ href, children }) => (
           <a href={href} target="_blank" rel="noreferrer">

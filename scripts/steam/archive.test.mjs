@@ -108,3 +108,25 @@ test('公开游戏和照片的 ID 适合分享，图片按 ID 独立定位', asy
     assert.deepEqual([s.width, s.height], [img.width, img.height], s.id)
   }
 })
+
+test('版本分组只关联明确编号，文章图片预留的尺寸与文件一致', async () => {
+  const groups = await json('data/editions.json')
+  const games = (await json('public/journal-data.json')).games
+  const ids = new Set(games.map((g) => g.id))
+  assert.equal(new Set(groups.flat()).size, groups.flat().length)
+  for (const group of groups) {
+    assert.ok(group.length > 1)
+    for (const key of group) assert.ok(ids.has(key), key)
+  }
+  assert.ok(
+    groups.some(
+      (group) =>
+        group.includes('steam-3681010') && group.includes('psn-ppsa29602-00') && group.includes('steam-4198760')
+    )
+  )
+  for (const [name, dims] of Object.entries(await json('data/review-sizes.json'))) {
+    assert.match(name, /^\/media\/[\w/-]+\.webp$/)
+    const { width, height } = await sharp('public' + name).metadata()
+    assert.deepEqual([width, height], dims, name)
+  }
+})

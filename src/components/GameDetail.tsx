@@ -1,6 +1,7 @@
 import type { JournalGame } from '../types'
 import { assetUrl, platformOf, platforms, recordedDate, reviewsOf, scoresOf } from '../lib/journal'
-import { hrefFor } from '../lib/pages'
+import { hrefFor, type Entry } from '../lib/pages'
+import { OtherEditions, MoreReading } from './Related'
 import { studioOf } from '../lib/box-branding'
 import { ScorePanel } from './ScorePanel'
 import { GameCase } from './GameCase'
@@ -18,12 +19,14 @@ function jump(id: string) {
 
 type DetailProps = {
   game: JournalGame
+  games: JournalGame[]
+  entries: Entry[]
   onBack: () => void
   backTitle: string
   photo: string | null
   onPhoto: (id: string) => void
 }
-export function GameDetail({ game, onBack, backTitle, photo, onPhoto }: DetailProps) {
+export function GameDetail({ game, games, entries, onBack, backTitle, photo, onPhoto }: DetailProps) {
   const reviews = reviewsOf(game)
   const screenshots = game.screenshots || []
   const viewerIndex = screenshots.findIndex((shot) => shot.id === photo)
@@ -123,6 +126,7 @@ export function GameDetail({ game, onBack, backTitle, photo, onPhoto }: DetailPr
                   </a>
                 )}
               </div>
+              <OtherEditions game={game} games={games} />
             </header>
           </div>
         </div>
@@ -217,6 +221,7 @@ export function GameDetail({ game, onBack, backTitle, photo, onPhoto }: DetailPr
                   ))}
               </section>
             )}
+            {reviews.length > 0 && <MoreReading game={game} entries={entries} />}
           </article>
         </div>
       ) : (

@@ -4,18 +4,25 @@ import { GameDetail } from './components/GameDetail'
 import { GameShelf } from './components/GameShelf'
 import { Journey, Album } from './components/Archive'
 import { gameHref, assetUrl } from './lib/journal'
-import { collect, pageOf, hrefFor, labels, type Filters, type IndexPage } from './lib/pages'
+import { collect, pageOf, hrefFor, labels, type Filters, type Page } from './lib/pages'
 import type { JournalData, JournalGame } from './types'
 
-type ReturnPlace = { y: number; href?: string; anchor?: number }
-type Navigation = { from?: IndexPage; place?: ReturnPlace; via?: string; photo?: boolean }
+type ReturnPlace = { y: number; href?: string; anchor?: number; opened?: number[] }
+type Navigation = { from?: Page; place?: ReturnPlace; photo?: boolean }
 const place = (): ReturnPlace => {
   const link = document.activeElement?.closest('a')
   const href = link?.getAttribute('href') ?? undefined
   const anchor = href && link ? [...document.links].indexOf(link as HTMLAnchorElement) : undefined
-  return { y: window.scrollY, href, anchor }
+  const opened = [...document.querySelectorAll<HTMLDetailsElement>('.review-copy details')].flatMap((item, i) =>
+    item.open ? [i] : []
+  )
+  return { y: window.scrollY, href, anchor, opened }
 }
-function restore({ y, href, anchor }: ReturnPlace) {
+function restore({ y, href, anchor, opened = [] }: ReturnPlace) {
+  // Expanded passages belong to this visit, never to a copied URL.
+  document.querySelectorAll<HTMLDetailsElement>('.review-copy details').forEach((item, i) => {
+    item.open = opened.includes(i)
+  })
   let link = anchor != null ? document.links[anchor] : undefined
   if (href && link?.getAttribute('href') !== href)
     link = Array.from(document.links).find((item) => item.getAttribute('href') === href)
@@ -91,11 +98,11 @@ export default function App() {
   function go(href: string) {
     const previous = stateOf()
     const next = new URLSearchParams(href.slice(1))
-    const from = view !== 'detail' && pageOf(next) === 'detail' ? view : undefined
+    const from = pageOf(next) === 'detail' ? view : undefined
     const current = location.hash || '#shelf'
     if (href !== current) {
       history.replaceState({ ...previous, place: place() }, '')
-      history.pushState({ from, via: current }, '', href)
+      history.pushState({ from }, '', href)
     }
     position.current = 'open'
     setRoute(next)
@@ -161,7 +168,9 @@ export default function App() {
                 key={selected.id}
                 game={selected}
                 onBack={back}
-                backTitle={labels[from || 'shelf']}
+                backTitle={from === 'detail' ? '上一盒' : labels[from || 'shelf']}
+                games={journal.games}
+                entries={archive.entries}
                 photo={route.get('photo')}
                 onPhoto={(photo) => filter({ photo })}
               />
@@ -173,7 +182,7 @@ export default function App() {
               </div>
             )}
             {view === 'journey' && <Journey {...indexed} entries={archive.entries} />}
-            {<Album {...indexed} photos={archive.photos} />}
+            {view === 'album' && <Album {...indexed} photos={archive.photos} />}
           </>
         )}
       </main>

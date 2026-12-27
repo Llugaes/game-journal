@@ -25,10 +25,16 @@ function localCover(game: JournalGame) {
 export function useCaseArtwork(game: JournalGame, surface: 'case' | 'spine' | 'jacket' = 'case') {
   const [index, setIndex] = useState(0)
   const portrait = localCover(game)
+  // Retain PlayStation source URLs for attribution and future cache refresh.
+  // Use the local insert immediately if an edition has no verified local art.
+  const original =
+    game.id.startsWith('psn-') && game.caseCover?.startsWith('https://image.api.playstation.com/')
+      ? undefined
+      : game.caseCover
   const candidates =
     surface === 'spine'
-      ? [game.boxCover, game.cover, portrait, game.caseCover]
-      : [surface === 'jacket' ? game.boxCover : undefined, portrait, game.caseCover, game.cover]
+      ? [game.boxCover, game.cover, portrait, original]
+      : [surface === 'jacket' ? game.boxCover : undefined, portrait, original, game.cover]
   const images = [...new Set(candidates)].filter((value): value is string => !!value)
   const image = images[index]
   return {
