@@ -4,7 +4,7 @@ import { GameDetail } from './components/GameDetail'
 import { GameShelf } from './components/GameShelf'
 import { Journey, Album } from './components/Archive'
 import { gameHref, assetUrl } from './lib/journal'
-import { collect, pageOf, hrefFor, labels, type Filters, type Page } from './lib/pages'
+import { articleIndex, collect, pageOf, hrefFor, labels, type Filters, type Page } from './lib/pages'
 import type { JournalData, JournalGame } from './types'
 
 type ReturnPlace = { y: number; href?: string; anchor?: number; opened?: number[] }
@@ -85,8 +85,8 @@ export default function App() {
     if (position.current === 'back' && saved) restore(saved)
     else if (position.current === 'open') {
       window.scrollTo({ top: 0, behavior: 'instant' })
-      const section = route.get('read')
-      const target = section && document.getElementById('review-' + section)
+      const section = articleIndex(selected, route)
+      const target = section >= 0 ? document.getElementById('review-' + section) : null
       if (target) {
         target.focus({ preventScroll: true })
         target.scrollIntoView()

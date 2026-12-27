@@ -1,0 +1,229 @@
+.detail-actions .share-entry,
+.source-meta .share-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font: inherit;
+  font-weight: 550;
+  padding: 0;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+.detail-actions .share-entry {
+  font-size: 14px;
+}
+.source-meta .share-entry {
+  min-height: 32px;
+  margin-block: -5px;
+}
+.viewer-caption .share-entry {
+  color: #ffcf87;
+}
+.detail-actions .share-entry:hover,
+.source-meta .share-entry:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--accent);
+  background: transparent;
+}
+.viewer-caption .share-entry:hover {
+  color: #ffdfab;
+}
+.card-dialog {
+  padding: 0;
+  border: 1px solid var(--rule);
+  max-width: calc(100vw - 32px);
+  width: 772px;
+  max-height: calc(100dvh - 32px);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 19px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 95px #0005;
+}
+.card-dialog::backdrop {
+  background: #080c21bb;
+  backdrop-filter: blur(7px);
+}
+.card-content {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 16px 36px;
+  padding: 24px 32px 36px;
+}
+.card-content header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card-content header strong {
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+.card-content header button {
+  font: 27px/1 var(--body);
+  width: 42px;
+  height: 42px;
+  margin-right: -7px;
+  border-radius: 50%;
+}
+.card-content header button:hover {
+  background: var(--soft);
+}
+.card-proof {
+  background: var(--soft);
+  aspect-ratio: 3/4;
+  width: 100%;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  box-shadow: 0 8px 20px -8px #090e2047;
+}
+.card-proof span {
+  color: var(--muted);
+  padding: 20px;
+  font-size: 14px;
+}
+.card-proof img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.card-info {
+  min-width: 0;
+  align-self: center;
+}
+.card-info h2 {
+  font: 720 clamp(22px, 2.5vw, 30px)/1.35 var(--body);
+  margin: 9px 0 12px;
+  overflow-wrap: anywhere;
+}
+.card-info p {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 10px 0 23px;
+}
+.card-origin {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.card-info input {
+  display: block;
+  font-size: 14px;
+  border-radius: 7px;
+  width: 100%;
+  border: 1px solid var(--rule);
+  height: 42px;
+  background: var(--sheet);
+  padding: 0 12px;
+}
+.card-ops {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.card-ops > * {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: 26px;
+  border: 1px solid var(--border);
+  text-align: center;
+  text-decoration: none;
+}
+.card-ops button:first-child {
+  color: var(--sheet);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.card-ops .system-share {
+  flex-basis: 100%;
+  min-height: 36px;
+  border: 0;
+  color: var(--accent);
+  font-size: 14px;
+}
+.card-ops > *:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.card-status {
+  font-size: 13px;
+  color: var(--accent);
+  min-height: 22px;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .detail-actions .share-entry {
+    font-size: 13px;
+  }
+}
+@media (max-width: 630px) {
+  .card-dialog {
+    width: min(400px, calc(100vw - 22px));
+    max-height: calc(100dvh - 22px);
+  }
+  .card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 9px 18px 8px;
+  }
+  .card-content header {
+    position: sticky;
+    background: var(--paper);
+    top: -1px;
+    padding-block: 4px;
+    z-index: 1;
+  }
+  .card-content header strong {
+    font-size: 16px;
+  }
+  .card-proof {
+    width: min(100%, 31.5dvh);
+    max-width: 280px;
+  }
+  .card-info {
+    width: 100%;
+  }
+  .card-origin {
+    display: none;
+  }
+  .card-info h2 {
+    font-size: 18px;
+    margin: 4px 0 0;
+  }
+  .card-info p {
+    font-size: 13px;
+    margin: 6px 0 12px;
+  }
+  .card-info input {
+    font-size: 16px;
+  }
+  .card-ops {
+    gap: 6px 9px;
+    margin-top: 9px;
+  }
+  .card-ops > * {
+    font-size: 14px;
+  }
+  .card-status {
+    margin-top: 4px;
+  }
+}

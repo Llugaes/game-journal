@@ -10,6 +10,7 @@ import { ScreenshotViewer } from './ScreenshotViewer'
 import { Icon } from './JournalHeader'
 import { Reading } from './Reading'
 import { Recent } from './Recent'
+import { Share } from './Share'
 
 function jump(id: string) {
   const target = document.getElementById(id)
@@ -125,6 +126,7 @@ export function GameDetail({ game, games, entries, onBack, backTitle, photo, onP
                     Steam 商店 <Icon name="out" />
                   </a>
                 )}
+                <Share item={{ kind: '游戏盒', game }} />
               </div>
               <OtherEditions game={game} games={games} />
             </header>
@@ -143,7 +145,9 @@ export function GameDetail({ game, games, entries, onBack, backTitle, photo, onP
                     key={n}
                     onClick={() => {
                       const heading = [
-                        ...document.querySelectorAll<HTMLElement>(`#review-${i} .review-markdown :is(h2,summary)`),
+                        ...document.querySelectorAll<HTMLElement>(
+                          `#review-${i} .review-markdown :is(h2,summary)`
+                        ),
                       ].find((el) => el.textContent === title)
                       heading?.scrollIntoView({ block: 'start' })
                     }}
@@ -156,7 +160,13 @@ export function GameDetail({ game, games, entries, onBack, backTitle, photo, onP
           </aside>
           <article>
             {reviews.map((review, index) => (
-              <Reading key={review.id || index} review={review} index={index} multiple={reviews.length > 1} />
+              <Reading
+                key={review.id || index}
+                game={game}
+                review={review}
+                index={index}
+                multiple={reviews.length > 1}
+              />
             ))}
             {screenshots.length > 0 && (
               <section className="screenshot-gallery" id="screenshots" tabIndex={-1}>

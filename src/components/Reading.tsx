@@ -1,6 +1,7 @@
 import Markdown from 'react-markdown'
 import { assetUrl } from '../lib/journal'
-import type { JournalReview } from '../types'
+import type { JournalGame, JournalReview } from '../types'
+import { Share } from './Share'
 import { RecommendationBadge } from './RecommendationBadge'
 import sizes from '../../data/review-sizes.json'
 
@@ -15,7 +16,9 @@ function MarkdownCopy({ content }: { content: string }) {
           if (
             !src ||
             (!src.startsWith('https://') &&
-              (!/^\/?(?:media|covers)\/[a-zA-Z0-9_./-]+$/.test(src) || src.includes('..') || src.includes('//')))
+              (!/^\/?(?:media|covers)\/[a-zA-Z0-9_./-]+$/.test(src) ||
+                src.includes('..') ||
+                src.includes('//')))
           )
             return null
           const [width, height] = imageSizes[src] || []
@@ -71,7 +74,17 @@ function Body({ review }: { review: JournalReview }) {
   )
 }
 
-export function Reading({ review, index, multiple }: { review: JournalReview; index: number; multiple: boolean }) {
+export function Reading({
+  game,
+  review,
+  index,
+  multiple,
+}: {
+  game: JournalGame
+  review: JournalReview
+  index: number
+  multiple: boolean
+}) {
   return (
     <section className="review-copy" id={'review-' + index} tabIndex={-1}>
       <h2>{review.title || '游戏评测'}</h2>
@@ -86,6 +99,7 @@ export function Reading({ review, index, multiple }: { review: JournalReview; in
           </a>
         )}
         {multiple && <RecommendationBadge verdict={review.verdict} compact />}
+        <Share item={{ kind: '评测', game, review, index }} />
       </div>
       <Body review={review} />
     </section>

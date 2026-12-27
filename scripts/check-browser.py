@@ -27,9 +27,25 @@ def check(browser, base, width):
         visit(page, base, route)
         assert page.locator(selector).count() == 1
     visit(page, base, 'game=steam-1030300')
+    card = page.locator('.detail-actions .share-entry')
+    card.click()
+    page.wait_for_selector('.card-dialog[open] .card-proof img')
+    assert page.locator('.card-info input').input_value().endswith('#game=steam-1030300')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('.card-dialog', state='hidden')
+    assert card.evaluate('el=>el===document.activeElement')
     page.locator('.screenshot-open').first.click()
     page.wait_for_selector('dialog[open]')
     assert page.locator('dialog[open]').count() == 1
+    photo = page.url.split('photo=')[-1]
+    page.locator('.viewer-caption .share-entry').click()
+    page.wait_for_selector('.card-dialog[open] .card-proof img')
+    assert page.locator('.card-info input').input_value().endswith('#album&for=steam-1030300&photo=' + photo)
+    page.keyboard.press('ArrowRight')
+    assert page.url.endswith(photo)
+    page.keyboard.press('Escape')
+    page.wait_for_selector('.card-dialog', state='hidden')
+    assert page.locator('.photo-viewer[open]').count() == 1
     page.keyboard.press('ArrowRight')
     page.go_back()
     page.wait_for_selector('dialog[open]', state='hidden')

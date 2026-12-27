@@ -5,6 +5,7 @@ import './cabinet.css'
 import './styles.css'
 import './reader.css'
 import './archive.css'
+import './share.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

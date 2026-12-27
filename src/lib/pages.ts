@@ -14,7 +14,8 @@ export function hrefFor(page: Page, changes: Filters = {}) {
   if (page === 'detail') return '#' + params
   return `#${page}${params.size ? '&' + params : ''}`
 }
-export const normal = (value: string) => value.normalize('NFKC').replaceAll('亰', '京').trim().toLocaleLowerCase()
+export const normal = (value: string) =>
+  value.normalize('NFKC').replaceAll('亰', '京').trim().toLocaleLowerCase()
 export const searchIndex = (game: JournalGame) =>
   normal(
     [
@@ -32,6 +33,31 @@ export function uniqueYears(dates: string[]) {
   return [...new Set(dates.map((date) => date.slice(0, 4)).filter(Boolean))].sort().reverse()
 }
 export type Photo = { game: JournalGame; shot: JournalScreenshot }
+export type Keepsake = { game: JournalGame } & (
+  | { kind: '游戏盒' }
+  | { kind: '评测'; index: number; review: JournalReview }
+  | { kind: '截图'; shot: JournalScreenshot }
+)
+
+// Use the public address even during a preview. Never forward search terms, filters,
+// scroll offsets, open spoiler sections or other state from the reader's visit.
+export function postcardUrl(item: Keepsake) {
+  const base = 'https://llugaes.github.io/game-journal/'
+  const game = item.game.id
+  if (item.kind === '截图') return base + hrefFor('album', { for: game, photo: item.shot.id })
+  if (item.kind === '评测')
+    return base + hrefFor('detail', { game, read: String(item.index), post: item.review.id || '' })
+  return base + hrefFor('detail', { game })
+}
+export function articleIndex(game: JournalGame | undefined, route: URLSearchParams) {
+  if (!game) return -1
+  const list = reviewsOf(game)
+  const post = route.get('post')
+  if (post) return list.findIndex((r) => r.id === post)
+  const read = route.get('read')
+  if (!read || !/^\d+$/.test(read) || Number(read) >= list.length) return -1
+  return Number(read)
+}
 export type Entry = { game: JournalGame; date: string } & (
   | { kind: '评测'; review: JournalReview; index: number }
   | { kind: '截图'; shots: JournalScreenshot[] }

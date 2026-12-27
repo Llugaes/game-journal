@@ -7,7 +7,7 @@ import others from '../../data/other-covers.json'
 const extra: Readonly<Record<string, { src: string }>> = others
 
 const paths: Readonly<Record<string, string>> = jackets
-function localCover(game: JournalGame) {
+export function localCover(game: JournalGame) {
   if (!game.caseCover) return
   try {
     const url = new URL(game.caseCover)

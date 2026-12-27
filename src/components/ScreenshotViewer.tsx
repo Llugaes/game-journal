@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Photo } from '../lib/pages'
 import { assetUrl, gameHref } from '../lib/journal'
 import { Icon } from './JournalHeader'
+import { Share } from './Share'
 
 type Viewer = {
   photos: Photo[]
@@ -133,6 +134,7 @@ export function ScreenshotViewer({ photos, initialIndex: index, onClose, onChang
         <div className="viewer-caption" key={shot.id}>
           <div className="source-meta">
             <time>{shot.date}</time>
+            <Share key={shot.id} item={{ kind: '截图', game, shot }} />
             {!inCase && <a href={gameHref(game.id)}>打开游戏盒</a>}
             {shot.source && (
               <a href={shot.source.url} target="_blank" rel="noreferrer">

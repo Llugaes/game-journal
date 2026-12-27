@@ -67,6 +67,53 @@ test('从游戏盒进入评测与相册，状态随链接传递', async (t) => {
   assert.deepEqual(collect([]), { entries: [], photos: [] })
 })
 
+test('明信片只带公开定位信息，评测按编号找回原文，同名版本各自独立', async (t) => {
+  const server = await createServer({
+    configFile: false,
+    logLevel: 'error',
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  })
+  t.after(() => server.close())
+  const { postcardUrl, articleIndex, collect } = await server.ssrLoadModule('/src/lib/pages.ts')
+  const base = 'https://llugaes.github.io/game-journal/'
+  const games = (await json('public/journal-data.json')).games
+  const { entries, photos } = collect(games)
+  const urls = new Set()
+  for (const game of games) {
+    const url = postcardUrl({ kind: '游戏盒', game })
+    assert.equal(url, base + '#game=' + game.id)
+    assert.ok(!urls.has(url))
+    urls.add(url)
+  }
+  for (const post of entries.filter((e) => e.kind === '评测')) {
+    const url = postcardUrl(post)
+    const route = new URLSearchParams(new URL(url).hash.slice(1))
+    assert.equal(route.get('game'), post.game.id)
+    assert.equal(articleIndex(post.game, route), post.index)
+    assert.ok(!urls.has(url))
+    urls.add(url)
+  }
+  for (const { game, shot } of photos) {
+    const url = postcardUrl({ kind: '截图', game, shot })
+    assert.equal(url, base + '#album&for=' + game.id + '&photo=' + shot.id)
+    assert.ok(!urls.has(url))
+    urls.add(url)
+  }
+  const review = { id: 'test & 作品' }
+  const game = { id: 'x/y', reviews: [review] }
+  const url = postcardUrl({ kind: '评测', game, review, index: 0 })
+  const route = new URLSearchParams(new URL(url).hash.slice(1))
+  assert.equal(route.get('game'), 'x/y')
+  assert.equal(route.get('post'), review.id)
+  assert.equal(articleIndex({ reviews: [{ id: 'later' }, review] }, route), 1)
+  assert.equal(articleIndex({ reviews: [{ id: 'other' }] }, route), -1)
+  assert.equal(articleIndex(game, new URLSearchParams('read=0')), 0)
+  assert.equal(articleIndex(game, new URLSearchParams('read=-1')), -1)
+  assert.equal(articleIndex(game, new URLSearchParams('read=99')), -1)
+})
+
 test('每份缩略封面有明确的同一游戏来源，展示时不按同名游戏串图', async () => {
   const jackets = await json('data/jackets.json'),
     others = await json('data/other-covers.json')
