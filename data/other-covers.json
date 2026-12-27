@@ -1,11 +1,151 @@
 {
+  "psn-cusa01363-00": {
+    "src": "https://image.api.playstation.com/vulcan/img/rnd/202011/0713/WSZqsrnejjt85wYmUqeBQvMQ.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-cusa03023-00": {
+    "src": "https://image.api.playstation.com/vulcan/img/rnd/202011/0713/WSZqsrnejjt85wYmUqeBQvMQ.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-cusa10209-00": {
+    "src": "https://image.api.playstation.com/gs2-sec/appkgo/prod/CUSA10487_00/4/i_a2e96a73f5c9e72b811c39733da5197ceca8c9cf832d3dfb9dea75ffcdecc41b/i/icon0.png",
+    "w": 512,
+    "h": 512
+  },
+  "psn-cusa13910-00": {
+    "src": "https://image.api.playstation.com/vulcan/img/rnd/202010/1700/B66T6RbAfvIGjpEQxPq7k0Mu.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-cusa27055-00": {
+    "src": "https://image.api.playstation.com/vulcan/img/rnd/202107/2321/AEsEfC42YwowOdvJ1GXZqhhS.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-cusa31066-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202107/0902/fS3Hhaq06TqLrbjMVplA8MaY.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-cusa31285-00": {
+    "src": "https://image.api.playstation.com/gs2-sec/appkgo/prod/CUSA14835_00/3/i_ccd05c92612de5e47b057adf385a52d009477d50172352893034c19d2513943b/i/icon0.png",
+    "w": 512,
+    "h": 512
+  },
+  "psn-ppsa01340-00": {
+    "src": "https://image.api.playstation.com/vulcan/img/rnd/202011/1717/GemRaOZaCMhGxQ9dRhnQQyT5.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa02463-00": {
+    "src": "https://image.api.playstation.com/vulcan/img/rnd/202011/0623/OKKpWNnsCZpURW2N6nnhMcj6.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa04558-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202212/2201/ZfPosZoz1CKZBHTIKUCQRy47.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa05702-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202203/0922/2gqcLQ5GUmznCHUZuuamxD06.png",
+    "w": 1024,
+    "h": 1024
+  },
   "psn-ppsa08340-00": {
     "src": "https://image.api.playstation.com/vulcan/ap/rnd/202306/1219/1c7b75d8ed9271516546560d219ad0b22ee0a263b4537bd8.png",
     "w": 1024,
     "h": 1024
   },
+  "psn-ppsa09894-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202310/1212/cac3f55580620af4a8668882618e2d776e27188be9c861d6.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa10666-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202211/3007/lgFVhRm5BfoX02pRUt3lSmLV.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa13198-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202401/2211/40e7cfd126a11fe5118310ebce6d9b3a23e7cabaca717217.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa13414-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202405/2322/fb0490007afcae4bddc0c940b3020080e59498626b7a41da.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa13804-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202211/3007/lgFVhRm5BfoX02pRUt3lSmLV.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa15890-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202305/2308/06b354c8015b3c71e54f43aa883aab4641285d4a91734681.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa18489-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202401/2211/40e7cfd126a11fe5118310ebce6d9b3a23e7cabaca717217.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa19248-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202212/2201/ZfPosZoz1CKZBHTIKUCQRy47.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa20180-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202010/0222/niMUubpU9y1PxNvYmDfb8QFD.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa20599-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202610/1406/d49402c271539cba203f446395138d5f3689647e2fc30abd.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa23226-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202405/2117/bd406f42e9352fdb398efcf21a4ffe575b2306ac40089d21.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa23643-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202407/2509/1413167de970f8146e233e66a92298b0e98744aa9a04ba26.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa24190-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202409/0506/aa5c40ba185302dfcc88edc276a876fdc6c516c4db07ec9d.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa25968-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202412/1301/308f8421ff74f3b061b231defc364d3f01e1710ea6fe6876.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa26344-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202504/2116/050bb77f895515e0b0e906b0b9d75b6174b37eece097b462.png",
+    "w": 1024,
+    "h": 1024
+  },
   "psn-ppsa27836-00": {
     "src": "https://image.api.playstation.com/vulcan/ap/rnd/202605/1308/79a186e6a055909cfeb66264230ad3d76915587b0269cd0d.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa29602-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202509/0401/835b207c01d1b02c29229e73fba0da13b914148c8b8bd4ed.png",
+    "w": 1024,
+    "h": 1024
+  },
+  "psn-ppsa30556-00": {
+    "src": "https://image.api.playstation.com/vulcan/ap/rnd/202511/2115/ae183c63bbeb38d05ecce96aa7f693b4a3769a1835020b63.png",
     "w": 1024,
     "h": 1024
   },

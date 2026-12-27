@@ -1,4 +1,6 @@
 import { Icon } from './JournalHeader'
+import { useEffect, useRef } from 'react'
+import { animateHeading } from '../lib/headingMotion'
 import { assetUrl } from '../lib/journal'
 import type { JournalGame } from '../types'
 import type { ChangeFilters } from '../lib/pages'
@@ -15,12 +17,17 @@ export function Heading({
   type: 'shelf' | 'journey' | 'album'
   children: ReactNode
 }) {
+  const scene = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (scene.current) return animateHeading(scene.current, type)
+  }, [type])
   return (
-    <header className={`scene scene-${type}`}>
+    <header ref={scene} className={`scene scene-${type}`}>
       <picture>
         <source media="(max-width: 820px)" srcSet={assetUrl(`loft/${type}-small.webp`)} />
         <img alt="" src={assetUrl(`loft/${type}.webp`)} fetchPriority="high" />
       </picture>
+      <canvas className="scene-life" aria-hidden="true" hidden />
       <div className="wrap">
         <h1 tabIndex={-1}>
           {title}
@@ -28,11 +35,22 @@ export function Heading({
         </h1>
         <div className="scene-caption">{children}</div>
       </div>
+      <button className="scene-touch" data-pet="" type="button" aria-label="摸摸蛋白" hidden />
+      <button className="scene-touch" data-lamp="" type="button" aria-label="开关台灯" hidden />
+      <button data-pause-scene="" type="button" aria-label="暂停背景动画" hidden />
     </header>
   )
 }
 
-export function Finder({ value, hint, onChange }: { value: string; hint: string; onChange: (v: string) => void }) {
+export function Finder({
+  value,
+  hint,
+  onChange,
+}: {
+  value: string
+  hint: string
+  onChange: (v: string) => void
+}) {
   return (
     <label className="finder">
       <Icon name="find" />

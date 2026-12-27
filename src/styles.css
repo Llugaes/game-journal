@@ -22,21 +22,59 @@
   overflow: hidden;
 }
 .scene picture,
-.scene picture::after {
+.scene::after {
   position: absolute;
   inset: 0;
   z-index: -1;
 }
-.scene picture::after {
+.scene::after {
   content: '';
-  z-index: 1;
-  background: linear-gradient(90deg, #0c133860, transparent 57%), linear-gradient(0deg, #17143d24, transparent 18%);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #0c133860, transparent 57%), linear-gradient(0deg, #17143d24, transparent 18%);
 }
 .scene picture img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 58% 48%;
+}
+.scene-life {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.scene [data-pet] {
+  cursor: grab;
+}
+.scene [data-pet]:active {
+  cursor: grabbing;
+}
+.scene [data-lamp]:hover {
+  background: radial-gradient(closest-side, #ffeba955, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] .scene :is(picture, .scene-life) {
+    transition: filter 0.76s ease;
+  }
+  html[data-motion='on'] .scene h1 .star {
+    animation: shimmer 5.5s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%,
+    66%,
+    100% {
+      transform: scale(0.9);
+    }
+    78% {
+      transform: rotate(16deg) scale(1.17);
+    }
+  }
 }
 .scene-journey picture img {
   object-position: 66% 36%;
@@ -591,10 +629,13 @@
   --cabinet-serif: var(--signature);
 }
 @media (min-width: 1800px) {
-  .scene picture img {
+  .scene picture,
+  .scene-life {
     width: min(100%, 1880px);
     margin: auto;
-    mask-image: linear-gradient(90deg, transparent, black 18%, black 87%, transparent);
+  }
+  .scene picture {
+    mask-image: linear-gradient(90deg, transparent, black 16%, black 94%, transparent);
   }
 }
 @media (max-width: 1120px) {
@@ -670,7 +711,7 @@
   .scene-caption > * + *::before {
     margin-right: 8px;
   }
-  .scene picture::after {
+  .scene::after {
     background: linear-gradient(90deg, #080e2c8f, #080e2c25 44%, transparent 59%);
   }
   .filter-row :is(input, select) {
@@ -721,7 +762,7 @@
   .scene-album picture img {
     object-position: 46% 50%;
   }
-  .scene picture::after {
+  .scene::after {
     background:
       linear-gradient(90deg, #0e1433b0, transparent 63%), linear-gradient(0deg, #0a113694, transparent 49%);
   }
@@ -1023,8 +1064,8 @@
   color: var(--accent);
   font-size: 15px;
 }
-[data-light='off'] .scene picture {
-  filter: brightness(0.75) saturate(0.88);
+[data-light='off'] .scene :is(picture, .scene-life) {
+  filter: brightness(0.72) saturate(0.85) hue-rotate(-11deg);
 }
 @media (max-width: 620px) {
   .game-case .case-cover-title {

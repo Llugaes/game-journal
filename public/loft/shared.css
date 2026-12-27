@@ -232,6 +232,10 @@ img {
   border-radius: 50%;
   transition: background 0.16s;
 }
+html:not([data-light]) :is([data-switch-light], [data-lamp]),
+html:not([data-motion]) [data-pause-scene] {
+  display: none;
+}
 .site-tools .ico {
   width: 21px;
   height: 21px;
@@ -441,7 +445,83 @@ img {
     margin: 0 -3px 0 0;
   }
 }
+[data-pause-scene] {
+  position: absolute;
+  z-index: 2;
+  right: max(14px, calc((100% - 1940px) / 2));
+  bottom: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #080d28a3;
+  border: 1px solid #ffefcd40;
+  color: #fff7e5;
+  transition: background-color 0.22s;
+}
+[data-pause-scene]::before {
+  content: '';
+  width: 9px;
+  height: 12px;
+  border-inline: 3px solid currentColor;
+}
+[data-motion='off'] [data-pause-scene]::before {
+  border-width: 7px 0 7px 10px;
+  border-color: transparent transparent transparent currentColor;
+  border-style: solid;
+  margin-left: 3px;
+}
+[data-pause-scene]:is(:hover, :focus-visible) {
+  background: #13172f;
+}
+.scene-touch {
+  position: absolute;
+  border-radius: 50%;
+  color: #ffecbf;
+  cursor: pointer;
+}
+.scene-touch:focus-visible,
+[data-pause-scene]:focus-visible {
+  outline-color: #fff0cd;
+  box-shadow: 0 0 0 7px #1b2048;
+}
+:root[data-motion='off'] :is(.scene, .vista) * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] body {
+    transition:
+      color 0.47s,
+      background-color 0.62s;
+  }
+  html[data-motion='on'] [data-switch-light] .ico {
+    animation: rise 0.6s ease-out both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0.55;
+      transform: rotate(-42deg) scale(0.72);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 640px) {
+  [data-pause-scene] {
+    width: 32px;
+    height: 32px;
+    bottom: 9px;
+    right: 10px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  [data-pause-scene] {
+    display: none;
+  }
   *,
   *::before,
   *::after {

@@ -136,6 +136,27 @@ test('每份缩略封面有明确的同一游戏来源，展示时不按同名�
   }
 })
 
+test('PlayStation 每个版本按自己的原图地址命中本地封套', async (t) => {
+  const server = await createServer({
+    configFile: false,
+    logLevel: 'error',
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  })
+  t.after(() => server.close())
+  const { localCover } = await server.ssrLoadModule('/src/lib/useCaseArtwork.ts')
+  const ps = (await json('public/journal-data.json')).games.filter((g) => g.id.startsWith('psn-'))
+  assert.ok(ps.some((g) => g.id === 'psn-cusa01363-00'))
+  for (const game of ps) {
+    const path = 'media/jackets/' + game.id + '.webp'
+    assert.equal(localCover(game), path, game.id)
+    assert.equal(localCover({ ...game, caseCover: game.caseCover + '?w=240' }), path)
+    assert.equal(localCover({ ...game, caseCover: game.caseCover + '/other' }), undefined)
+    assert.equal(localCover({ ...game, caseCover: game.caseCover.replace('https:', 'http:') }), undefined)
+  }
+})
+
 test('未加载的游戏盒按已核实的图片比例占位，防止阅读时跳动', async () => {
   const sizes = await json('data/case-sizes.json')
   const keys = new Set()
