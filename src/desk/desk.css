@@ -5,10 +5,22 @@
   place-items: center;
   pointer-events: none;
 }
+#root > .case-arrival,
 main > .case-arrival {
   position: fixed;
   background: radial-gradient(ellipse at 42% 16%, #473446 0, #1d1a33 54%, #0f1024);
   z-index: 3;
+}
+#case-start a {
+  position: absolute;
+  top: calc(50% + clamp(84px, 15vmin, 125px));
+  color: #ffe1ae;
+  font-size: 14px;
+  pointer-events: auto;
+  animation: offer-return 0s 3.5s backwards;
+}
+@keyframes offer-return {
+  from { visibility: hidden; }
 }
 .case-token {
   width: clamp(88px, 18vmin, 154px);

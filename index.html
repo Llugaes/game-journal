@@ -14,7 +14,19 @@
   </head>
   <body>
     <noscript><main class="wrap" style="padding-block:4rem"><h1>游戏柜</h1><p>开启 JavaScript 就能打开游戏盒、读游历和翻相册。</p><a href="../">回到蛋白的游戏快乐屋</a>　<a href="https://steamcommunity.com/profiles/76561198256716552/recommended/">去 Steam 读原文</a></main></noscript>
-    <div id="root"></div>
+    <div id="root">
+      <div id="case-start" class="case-arrival" hidden>
+        <img class="case-token" src="/loft/danbai.svg" alt="正在拿出游戏盒" />
+        <a href="../">回到快乐屋</a>
+      </div>
+    </div>
+    <script>
+      // The first paint precedes the React bundle on a cold visit.
+      {
+        const target = new URLSearchParams(location.hash.slice(1))
+        if (target.has('game') && target.has('inspect')) document.getElementById('case-start').hidden = false
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
