@@ -4,21 +4,22 @@ import { GameDetail } from './components/GameDetail'
 import { GameShelf } from './components/GameShelf'
 import { Journey, Album } from './components/Archive'
 import { gameHref, assetUrl } from './lib/journal'
+import { CaseArrival } from './components/CaseInspector'
 import { articleIndex, collect, pageOf, hrefFor, labels, type Filters, type Page } from './lib/pages'
 import type { JournalData, JournalGame } from './types'
 
-type ReturnPlace = { y: number; href?: string; anchor?: number; opened?: number[] }
-type Navigation = { from?: Page; place?: ReturnPlace; photo?: boolean }
+type ReturnPlace = { inspectButton?: boolean; y: number; href?: string; anchor?: number; opened?: number[] }
+type Navigation = { from?: Page; place?: ReturnPlace; photo?: boolean; inspect?: boolean }
 const place = (): ReturnPlace => {
   const link = document.activeElement?.closest('a')
   const href = link?.getAttribute('href') ?? undefined
   const anchor = href && link ? [...document.links].indexOf(link as HTMLAnchorElement) : undefined
-  const opened = [...document.querySelectorAll<HTMLDetailsElement>('.review-copy details')].flatMap((item, i) =>
-    item.open ? [i] : []
+  const opened = [...document.querySelectorAll<HTMLDetailsElement>('.review-copy details')].flatMap(
+    (item, i) => (item.open ? [i] : [])
   )
   return { y: window.scrollY, href, anchor, opened }
 }
-function restore({ y, href, anchor, opened = [] }: ReturnPlace) {
+function restore({ inspectButton, y, href, anchor, opened = [] }: ReturnPlace) {
   // Expanded passages belong to this visit, never to a copied URL.
   document.querySelectorAll<HTMLDetailsElement>('.review-copy details').forEach((item, i) => {
     item.open = opened.includes(i)
@@ -26,7 +27,9 @@ function restore({ y, href, anchor, opened = [] }: ReturnPlace) {
   let link = anchor != null ? document.links[anchor] : undefined
   if (href && link?.getAttribute('href') !== href)
     link = Array.from(document.links).find((item) => item.getAttribute('href') === href)
-  link?.focus({ preventScroll: true })
+  if (inspectButton)
+    document.querySelector<HTMLButtonElement>('.case-inspect')?.focus({ preventScroll: true })
+  else link?.focus({ preventScroll: true })
   window.scrollTo({ top: y, behavior: 'instant' })
 }
 const getRoute = () => new URLSearchParams(location.hash.slice(1))
@@ -52,7 +55,9 @@ export default function App() {
       .then((payload: JournalData) => {
         if (
           !Array.isArray(payload.games) ||
-          payload.games.some((g) => !g.id || !g.title || !Array.isArray(g.notes) || !Array.isArray(g.categories))
+          payload.games.some(
+            (g) => !g.id || !g.title || !Array.isArray(g.notes) || !Array.isArray(g.categories)
+          )
         )
           throw new Error('数据格式错误')
         setJournal(payload)
@@ -66,7 +71,7 @@ export default function App() {
     history.scrollRestoration = 'manual'
     const onPop = () => {
       const next = stateOf()
-      position.current = next.place ? 'back' : next.photo ? 'stay' : 'open'
+      position.current = next.place ? 'back' : next.photo || next.inspect ? 'stay' : 'open'
       setRoute(getRoute())
     }
     window.addEventListener('popstate', onPop)
@@ -80,7 +85,8 @@ export default function App() {
 
   useLayoutEffect(() => {
     if (state !== 'ready') return
-    document.title = (view === 'detail' ? selected?.title || '未找到游戏' : labels[view]) + ' · 蛋白的游戏快乐屋'
+    document.title =
+      (view === 'detail' ? selected?.title || '未找到游戏' : labels[view]) + ' · 蛋白的游戏快乐屋'
     const saved = stateOf().place
     if (position.current === 'back' && saved) restore(saved)
     else if (position.current === 'open') {
@@ -101,7 +107,11 @@ export default function App() {
     const from = pageOf(next) === 'detail' ? view : undefined
     const current = location.hash || '#shelf'
     if (href !== current) {
-      history.replaceState({ ...previous, place: place() }, '')
+      const holding = document.querySelector<HTMLElement>('.case-inspector[open] .bench')?.dataset.holding
+      const returnTo = getRoute()
+      if (holding && returnTo.has('inspect')) returnTo.set('inspect', holding)
+      const returnHref = holding ? '#' + returnTo : location.href
+      history.replaceState({ ...previous, place: place() }, '', returnHref)
       history.pushState({ from }, '', href)
     }
     position.current = 'open'
@@ -130,7 +140,13 @@ export default function App() {
     const href = hrefFor(view, values)
     // A photo opened from the grid is one history step. Swiping between
     // photos replaces that step. Incoming links have no grid to pop back to.
-    if (values.photo && !route.has('photo')) {
+    if (values.inspect && !route.has('inspect')) {
+      history.replaceState({ ...stateOf(), place: { ...place(), inspectButton: true } }, '')
+      history.pushState({ inspect: true, from: stateOf().from }, '', href)
+    } else if (route.has('inspect') && !values.inspect && stateOf().inspect) {
+      history.back()
+      return
+    } else if (values.photo && !route.has('photo')) {
       history.replaceState({ ...stateOf(), place: place() }, '')
       history.pushState({ photo: true, from: stateOf().from }, '', href)
     } else if (route.has('photo') && !values.photo && stateOf().photo) {
@@ -150,11 +166,14 @@ export default function App() {
     <div className="site-shell" onClick={follow}>
       <JournalHeader view={view} />
       <main>
-        {state === 'loading' && (
-          <div className="message" role="status">
-            正在翻看游戏记录…
-          </div>
-        )}
+        {state === 'loading' &&
+          (route.has('inspect') && view === 'detail' ? (
+            <CaseArrival />
+          ) : (
+            <div className="message" role="status">
+              正在翻看游戏记录…
+            </div>
+          ))}
         {state === 'error' && (
           <div className="message" role="alert">
             游戏记录暂时没加载出来。<button onClick={() => location.reload()}>重新加载</button>
@@ -171,6 +190,8 @@ export default function App() {
                 backTitle={from === 'detail' ? '上一盒' : labels[from || 'shelf']}
                 games={journal.games}
                 entries={archive.entries}
+                inspecting={route.has('photo') ? null : route.get('inspect')}
+                onInspect={(inspect) => filter({ inspect })}
                 photo={route.get('photo')}
                 onPhoto={(photo) => filter({ photo })}
               />

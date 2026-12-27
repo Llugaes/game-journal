@@ -1,5 +1,6 @@
 import { Insert } from './Insert'
-import { useState } from 'react'
+import { useState, useRef, type PointerEvent } from 'react'
+import { CaseInspector } from './CaseInspector'
 import type { JournalGame } from '../types'
 import { assetUrl, platformOf } from '../lib/journal'
 import { studioOf } from '../lib/box-branding'
@@ -18,8 +19,60 @@ function coverRatio(src: string) {
   return dims ? 'auto ' + dims[0] + ' / ' + dims[1] : undefined
 }
 
-export function GameCase({ game }: { game: JournalGame }) {
+export function GameCase({
+  game,
+  inspecting,
+  onInspect,
+}: {
+  game: JournalGame
+  inspecting: string | null
+  onInspect: (mode: string) => void
+}) {
   const [open, setOpen] = useState(true)
+  const drag = useRef<{
+    id: number
+    x: number
+    y: number
+    active: boolean
+    origin: number
+    end: number
+  } | null>(null)
+  const block = useRef(false)
+  const moving = (e: PointerEvent<HTMLButtonElement>) => {
+    const start = drag.current
+    if (!start || start.id !== e.pointerId) return
+    const el = e.currentTarget
+    const x = e.clientX - start.x,
+      y = e.clientY - start.y
+    if (!start.active) {
+      if (Math.hypot(x, y) < 7) return
+      if (Math.abs(y) > Math.abs(x)) {
+        drag.current = null
+        block.current = true
+        return
+      }
+      start.active = true
+      el.dataset.dragging = ''
+    }
+    start.end = Math.max(0, Math.min(1, start.origin + x / (el.offsetWidth * 0.48)))
+    el.style.setProperty('--hinge', 180 * start.end + 'deg')
+    el.style.setProperty('--grip', -25 * start.end + '%')
+  }
+  const release = (e: PointerEvent<HTMLButtonElement>, cancel = false) => {
+    const start = drag.current
+    if (!start || start.id !== e.pointerId) return
+    drag.current = null
+    if (!start.active) return
+    block.current = true
+    const el = e.currentTarget
+    if (!cancel) {
+      const distance = start.end - start.origin
+      setOpen(Math.abs(distance) > 0.24 ? distance < 0 : start.origin === 0)
+    }
+    delete el.dataset.dragging
+    el.style.removeProperty('--hinge')
+    el.style.removeProperty('--grip')
+  }
   const platform = platformOf(game)
   const nintendo = platform === 'switch' || platform === 'switch2'
   const media = nintendo || platform === 'vita' ? 'card' : 'disc'
@@ -42,7 +95,25 @@ export function GameCase({ game }: { game: JournalGame }) {
         data-case={platform}
         aria-expanded={open}
         aria-label={open ? '合上游戏盒' : '打开游戏盒'}
-        onClick={() => setOpen(!open)}
+        onDragStart={(e) => e.preventDefault()}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return
+          block.current = false
+          const origin = open ? 0 : 1
+          drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, origin, end: origin }
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerMove={moving}
+        onPointerUp={(e) => release(e)}
+        onPointerCancel={(e) => release(e, true)}
+        onLostPointerCapture={(e) => release(e, true)}
+        onClick={(e) => {
+          if (e.detail > 0 && block.current) {
+            block.current = false
+            return
+          }
+          setOpen(!open)
+        }}
       >
         <div className="case-lid">
           <div className="case-front" aria-hidden="true">
@@ -89,9 +160,25 @@ export function GameCase({ game }: { game: JournalGame }) {
           </div>
         </div>
       </button>
-      <button className="case-switch" onClick={() => setOpen(!open)}>
-        {open ? '合上游戏盒' : '打开游戏盒'}
-      </button>
+      <div className="case-handle">
+        <button type="button" className="case-switch" onClick={() => setOpen(!open)}>
+          {open ? '合上游戏盒' : '打开游戏盒'}
+        </button>
+        <button
+          type="button"
+          className="case-inspect"
+          onClick={() => onInspect(open ? 'open' : 'box')}
+          aria-haspopup="dialog"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10m-5-17 9 5v4" />
+          </svg>
+          拿起来看
+        </button>
+      </div>
+      {(inspecting === 'open' || inspecting === 'box' || inspecting === 'media' || inspecting === 'leaf') && (
+        <CaseInspector game={game} initial={inspecting} close={() => onInspect('')} />
+      )}
     </div>
   )
 }

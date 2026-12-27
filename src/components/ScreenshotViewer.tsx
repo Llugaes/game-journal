@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useModal } from '../lib/useModal'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import '../postprint.css'
 import type { Photo } from '../lib/pages'
-import { assetUrl, gameHref } from '../lib/journal'
+import { assetUrl, gameHref, platforms, platformOf } from '../lib/journal'
 import { Icon } from './JournalHeader'
 import { Share } from './Share'
 
@@ -17,8 +19,25 @@ export function ScreenshotViewer({ photos, initialIndex: index, onClose, onChang
   const dialog = useRef<HTMLDialogElement>(null)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const { game, shot } = photos[index]
+  const [reversed, reverse] = useState('')
+  const back = reversed === shot.id
+  const lines = [
+    ...new Set([shot.title, shot.caption, ...shot.comments.map((c) => c.content)].filter(Boolean)),
+  ]
+  const flip = () => {
+    if (back && (document.activeElement as Element | null)?.closest('.memory-back'))
+      dialog.current?.querySelector<HTMLButtonElement>('.print-flip')?.focus({ preventScroll: true })
+    reverse(back ? '' : shot.id)
+  }
+  useLayoutEffect(() => {
+    // On a key press the focused caption, share entry or note may be replaced.
+    const node = dialog.current
+    if (node?.open && !node.contains(document.activeElement)) node.focus({ preventScroll: true })
+  }, [shot.id])
+  const stamp = platforms[platformOf(game)]
   const move = (offset: number) => {
     const next = (index + offset + photos.length) % photos.length
+    reverse('')
     onChange(photos[next].shot.id)
     dialog.current?.scrollTo(0, 0)
   }
@@ -51,18 +70,7 @@ export function ScreenshotViewer({ photos, initialIndex: index, onClose, onChang
       button.removeEventListener('touchend', end)
     }
   }, [onClose])
-  useEffect(() => {
-    const element = dialog.current!
-    const previous = document.activeElement as HTMLElement | null
-    const overflow = document.body.style.overflow
-    element.showModal()
-    document.body.style.overflow = 'hidden'
-    return () => {
-      element.close()
-      document.body.style.overflow = overflow
-      previous?.focus({ preventScroll: true })
-    }
-  }, [])
+  useModal(dialog, closeButton)
   return (
     <dialog
       ref={dialog}
@@ -76,6 +84,11 @@ export function ScreenshotViewer({ photos, initialIndex: index, onClose, onChang
         if (event.target === event.currentTarget) onClose()
       }}
       onKeyDown={(event) => {
+        if (event.defaultPrevented || (event.target as Element).closest('dialog') !== dialog.current) return
+        if ((event.key === 'f' || event.key === 'F') && !event.metaKey && !event.ctrlKey && !event.altKey) {
+          if (!event.repeat) flip()
+          return
+        }
         if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
           event.preventDefault()
           move(event.key === 'ArrowRight' ? 1 : -1)
@@ -94,6 +107,7 @@ export function ScreenshotViewer({ photos, initialIndex: index, onClose, onChang
         </header>
         <div
           className="viewer-image"
+          data-side={back ? 'back' : 'front'}
           onTouchStart={(e) => {
             const t = e.touches[0]
             touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null
@@ -110,22 +124,62 @@ export function ScreenshotViewer({ photos, initialIndex: index, onClose, onChang
             touch.current = null
           }}
         >
-          <img
-            key={shot.src}
-            src={assetUrl(shot.src)}
-            width={shot.width}
-            height={shot.height}
-            alt={shot.caption || shot.title || `${game.title} 的截图 ${index + 1}`}
-          />
+          <div key={shot.src} className="memory-print">
+            <img
+              aria-hidden={back}
+              key={shot.src}
+              src={assetUrl(shot.src)}
+              width={shot.width}
+              height={shot.height}
+              alt={shot.caption || shot.title || `${game.title} 的截图 ${index + 1}`}
+            />
+            <div className="memory-back" inert={!back} aria-hidden={!back}>
+              <div className="print-letter">
+                <div className="print-kicker">
+                  Llugaes <i>✦</i> 游戏相册
+                </div>
+                <div className="print-message" tabIndex={back ? 0 : -1}>
+                  <h3>{game.title}</h3>
+                  {lines.map((line, i) => (
+                    <p key={i}>{line}</p>
+                  ))}
+                </div>
+                <div className="print-origin">
+                  <time>{shot.date.replaceAll('-', '.')}</time>
+                  <b>·</b>
+                  {stamp}
+                  {!inCase && <a href={gameHref(game.id)}>打开游戏盒 ↗</a>}
+                </div>
+              </div>
+              <div className="print-mail" aria-hidden="true">
+                <div className="stamp-pic">
+                  <span style={{ backgroundImage: 'url("' + assetUrl(shot.src) + '")' }} />
+                </div>
+                <div className="stamp-seal">
+                  <span style={{ backgroundImage: 'url("' + assetUrl('loft/danbai.svg') + '")' }} />
+                </div>
+                <div className="print-serial">{shot.id.toUpperCase()}</div>
+                <span className="print-sign">蛋白的游戏快乐屋</span>
+              </div>
+            </div>
+          </div>
         </div>
         <div className="viewer-controls">
           <button onClick={() => move(-1)} disabled={photos.length < 2}>
             <Icon name="left" />
             上一张
           </button>
-          <a href={assetUrl(shot.src)} target="_blank" rel="noreferrer">
-            打开原图 ↗
-          </a>
+          <div className="viewer-middle">
+            <button className="print-flip" aria-pressed={back} onClick={flip} title="翻转照片（F）">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 3 3 5v14l7 2V3Zm4 0 7 2v14l-7 2M3 14c4 3 14 3 18 0m-3 0 3-1 1 3" />
+              </svg>
+              {back ? '看正面' : '翻到背面'}
+            </button>
+            <a href={assetUrl(shot.src)} target="_blank" rel="noreferrer">
+              打开原图 ↗
+            </a>
+          </div>
           <button onClick={() => move(1)} disabled={photos.length < 2}>
             下一张
             <Icon name="right" />
@@ -142,14 +196,15 @@ export function ScreenshotViewer({ photos, initialIndex: index, onClose, onChang
               </a>
             )}
           </div>
-          {shot.title && <h3>{shot.title}</h3>}
-          {shot.caption && shot.title !== shot.caption && <p>{shot.caption}</p>}
-          {shot.comments.map((comment) => (
-            <blockquote key={comment.id}>
-              {comment.content}
-              {comment.createdAt && <time> · {comment.createdAt.slice(0, 10)}</time>}
-            </blockquote>
-          ))}
+          {!back && shot.title && <h3>{shot.title}</h3>}
+          {!back && shot.caption && shot.title !== shot.caption && <p>{shot.caption}</p>}
+          {!back &&
+            shot.comments.map((comment) => (
+              <blockquote key={comment.id}>
+                {comment.content}
+                {comment.createdAt && <time> · {comment.createdAt.slice(0, 10)}</time>}
+              </blockquote>
+            ))}
         </div>
       </div>
     </dialog>

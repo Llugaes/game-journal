@@ -1,0 +1,302 @@
+.photo-viewer .viewer-image {
+  perspective: 1800px;
+  position: relative;
+  isolation: isolate;
+}
+.memory-print {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  position: relative;
+}
+.memory-print > img,
+.memory-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.memory-print > img {
+  transform: translateZ(1px);
+}
+.viewer-image[data-side='back'] .memory-print {
+  transform: rotateY(-180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] .memory-print {
+    transition: transform 0.66s cubic-bezier(0.24, 0.68, 0.12, 1);
+  }
+}
+.memory-back {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  gap: 4%;
+  position: absolute;
+  inset: 3% 3.5%;
+  padding: 4%;
+  border-radius: 5px;
+  transform: rotateY(180deg) translateZ(1px);
+  color: #383245;
+  background:
+    radial-gradient(at 12% 3%, #fffbe9, transparent 50%),
+    linear-gradient(114deg, #f9e9cb, #fbeecd 68%, #f7e1bb);
+  box-shadow:
+    inset 0 1px 1px #fff7dd,
+    inset 0 -3px #bd9878,
+    0 10px 50px #0007;
+}
+.print-letter {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+}
+.print-kicker {
+  font: 600 clamp(14px, 2.8cqw, 28px)/1.4 var(--signature);
+  color: #8c392b;
+}
+.print-kicker i {
+  font-style: normal;
+  color: #c08243;
+  font-size: 0.7em;
+  vertical-align: middle;
+  padding-inline: 0.26em;
+}
+.print-message {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  border-block: 1px solid #a3855a59;
+  padding: 4% 2% 2% 0;
+  scrollbar-color: #aa7e61 transparent;
+  scrollbar-width: thin;
+}
+.print-message h3 {
+  font: 680 clamp(17px, 3.8cqw, 38px)/1.35 var(--display);
+  margin: 0 0 0.5em;
+}
+.print-message p {
+  white-space: pre-wrap;
+  margin: 0 0 0.55em;
+  font:
+    500 clamp(16px, 2.65cqw, 27px)/1.88 KaiTi,
+    STKaiti,
+    serif;
+  background: repeating-linear-gradient(
+    transparent 0 calc(1.88em - 1px),
+    #bba6835c calc(1.88em - 1px) 1.88em
+  );
+}
+.print-origin {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: clamp(12px, 2.1cqw, 20px);
+  color: #795544;
+}
+.print-origin time {
+  font: 600 1.15em/1.2 var(--signature);
+  color: #913624;
+}
+.print-origin a {
+  margin-left: auto;
+  text-decoration: none;
+  color: #8e3e28;
+  font-weight: 660;
+}
+.print-mail {
+  border-left: 1px solid #8e644d61;
+  position: relative;
+  min-height: 0;
+}
+.stamp-pic {
+  position: absolute;
+  top: 0;
+  right: 4%;
+  width: 59%;
+  aspect-ratio: 1.5;
+  transform: rotate(6deg);
+  padding: 3%;
+  background: #fffefa;
+  box-shadow: 1px 4px 6px #49290b25;
+  mask:
+    radial-gradient(circle farthest-side at center, transparent 46%, #000 51%) -6px -6px/12px 12px,
+    linear-gradient(#000 0 0) center/calc(100% - 8px) calc(100% - 8px) no-repeat;
+}
+.stamp-pic span,
+.stamp-seal span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center/cover no-repeat;
+}
+.stamp-seal {
+  position: absolute;
+  top: 9%;
+  right: 42%;
+  width: 38%;
+  aspect-ratio: 1;
+  transform: rotate(-15deg);
+  padding: 6%;
+  border-radius: 50%;
+  border: 2px dashed #b34735;
+  background: #ffe9bd;
+  outline: 2px solid #b34735;
+  outline-offset: 4px;
+}
+.stamp-seal span {
+  background-size: contain;
+}
+.stamp-seal:after {
+  content: '';
+  position: absolute;
+  top: 67%;
+  left: 107%;
+  height: 26%;
+  width: 132%;
+  transform: rotate(6deg);
+  background: repeating-linear-gradient(0deg, #b34735b3 0 1.6px, transparent 2px 30%);
+}
+.print-serial,
+.print-sign {
+  position: absolute;
+  bottom: 6%;
+  right: 0;
+  text-align: right;
+  color: #813d2a;
+  max-width: 100%;
+  font: 500 clamp(17px, 3.45cqw, 32px)/1.3 var(--hand);
+  transform: rotate(-5deg);
+}
+.print-serial {
+  font: 600 clamp(11px, 1.46cqw, 18px)/1.4 var(--signature);
+  bottom: 30%;
+  letter-spacing: 0.11em;
+  transform: none;
+  border-bottom: 1px solid #8e644d68;
+  padding-bottom: 4%;
+  width: 92%;
+}
+.viewer-middle {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+.viewer-middle .print-flip {
+  border-color: transparent;
+  color: #ffcd8b;
+  padding: 5px 9px;
+}
+.print-flip svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 680px) {
+  .viewer-middle {
+    gap: 6px;
+  }
+  .photo-viewer .viewer-controls {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .photo-viewer .viewer-controls button {
+    padding-inline: 7px;
+    gap: 3px;
+  }
+  .memory-back {
+    inset: 3%;
+    padding: 4%;
+    grid-template-columns: 1fr;
+  }
+  .print-letter {
+    gap: 6px;
+  }
+  .print-mail {
+    position: absolute;
+    top: 6%;
+    right: 7%;
+    border: 0;
+    width: 100px;
+    pointer-events: none;
+    height: 32px;
+  }
+  .stamp-seal {
+    top: 0;
+    right: 16%;
+    width: 26%;
+    padding: 3.5%;
+    outline-offset: 1.6px;
+    border-width: 1px;
+    outline-width: 1px;
+  }
+  .stamp-pic,
+  .print-sign,
+  .print-serial {
+    display: none;
+  }
+  .stamp-seal:after {
+    height: 44%;
+  }
+  .print-message {
+    padding-top: 6px;
+  }
+  .print-message h3 {
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .print-message p {
+    font-size: 14px;
+    line-height: 1.57;
+    background: none;
+    margin: 0 0 4px;
+  }
+  .print-kicker {
+    font-size: 14px;
+  }
+  .print-origin {
+    font-size: 12px;
+  }
+}
+@media (max-width: 460px) {
+  .photo-viewer .viewer-controls > button {
+    font-size: 0;
+    padding: 6px;
+    gap: 0;
+    min-width: 36px;
+    justify-content: center;
+  }
+  .photo-viewer .viewer-controls > button .ico {
+    width: 19px;
+    height: 19px;
+  }
+  .viewer-middle .print-flip {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .photo-viewer .viewer-controls a {
+    font-size: 12px;
+  }
+}
+@media (max-height: 490px) {
+  .memory-back {
+    padding: 2% 4%;
+  }
+  .print-letter {
+    gap: 6px;
+  }
+  .print-message {
+    padding-top: 4px;
+  }
+  .print-message h3 {
+    font-size: 19px;
+  }
+  .print-message p {
+    font-size: 16px;
+  }
+}

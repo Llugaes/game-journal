@@ -1,3 +1,4 @@
+import { useModal } from '../lib/useModal'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { postcardUrl, type Keepsake } from '../lib/pages'
@@ -60,16 +61,7 @@ function CardDialog({ item, close }: { item: Keepsake; close: () => void }) {
     item.game.id +
     '-' +
     (item.kind === '截图' ? item.shot.id : item.kind === '评测' ? 'review-' + item.index : 'case')
-  useEffect(() => {
-    const dialog = element.current!
-    const overflow = document.body.style.overflow
-    dialog.showModal()
-    document.body.style.overflow = 'hidden'
-    return () => {
-      dialog.close()
-      document.body.style.overflow = overflow
-    }
-  }, [])
+  useModal(element)
   useEffect(() => {
     let stopped = false,
       path = ''

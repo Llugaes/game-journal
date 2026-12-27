@@ -24,10 +24,22 @@ type DetailProps = {
   entries: Entry[]
   onBack: () => void
   backTitle: string
+  inspecting: string | null
+  onInspect: (inspect: string) => void
   photo: string | null
   onPhoto: (id: string) => void
 }
-export function GameDetail({ game, games, entries, onBack, backTitle, photo, onPhoto }: DetailProps) {
+export function GameDetail({
+  game,
+  games,
+  entries,
+  onBack,
+  backTitle,
+  photo,
+  onPhoto,
+  inspecting,
+  onInspect,
+}: DetailProps) {
   const reviews = reviewsOf(game)
   const screenshots = game.screenshots || []
   const viewerIndex = screenshots.findIndex((shot) => shot.id === photo)
@@ -69,7 +81,7 @@ export function GameDetail({ game, games, entries, onBack, backTitle, photo, onP
             )}
           </div>
           <div className="case-display">
-            <GameCase key={game.id} game={game} />
+            <GameCase key={game.id} game={game} inspecting={inspecting} onInspect={onInspect} />
             <header className="detail-title">
               <div className="detail-kicker">
                 {platforms[platform]}

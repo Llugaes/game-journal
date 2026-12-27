@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { JourneyReel } from './JourneyReel'
 import { gameHref, assetUrl } from '../lib/journal'
 import { hrefFor, normal, uniqueYears, type Photo, type Entry } from '../lib/pages'
 import { Choice, Finder, Heading, NoMatches, Switcher, type IndexProps } from './Controls'
@@ -88,7 +89,11 @@ export function Journey({ games, route, filter, entries }: IndexProps & { entrie
   const byYear = new Map<string, Entry[]>()
   let count = 0
   for (const entry of entries) {
-    if ((type && entry.kind !== type) || (id && entry.game.id !== id) || (year && !entry.date.startsWith(year)))
+    if (
+      (type && entry.kind !== type) ||
+      (id && entry.game.id !== id) ||
+      (year && !entry.date.startsWith(year))
+    )
       continue
     const body =
       entry.kind === '评测'
@@ -96,7 +101,8 @@ export function Journey({ games, route, filter, entries }: IndexProps & { entrie
         : entry.kind === '随笔'
           ? [entry.note.feeling, entry.note.title, entry.note.moment].join(' ')
           : entry.shots.map((s) => [s.caption, s.title].join(' ')).join(' ')
-    if (needle && !normal([entry.game.title, entry.game.originalTitle, body].join(' ')).includes(needle)) continue
+    if (needle && !normal([entry.game.title, entry.game.originalTitle, body].join(' ')).includes(needle))
+      continue
     const key = entry.date.slice(0, 4)
     if (!byYear.has(key)) byYear.set(key, [])
     byYear.get(key)!.push(entry)
@@ -128,14 +134,17 @@ export function Journey({ games, route, filter, entries }: IndexProps & { entrie
             />
           </div>
         </div>
-        <div className="active-filter">
-          {!!game && <a href={gameHref(game.id)}>{game.title} ↗</a>}
-          {(!!id || !!q || !!year || !!type) && (
-            <>
-              <span role="status">{count} 条记录</span>
-              <button onClick={clear}>清除筛选 ×</button>
-            </>
-          )}
+        <div className="journey-status">
+          <div className="active-filter">
+            {!!game && <a href={gameHref(game.id)}>{game.title} ↗</a>}
+            {(!!id || !!q || !!year || !!type) && (
+              <>
+                <span role="status">{count} 条记录</span>
+                <button onClick={clear}>清除筛选 ×</button>
+              </>
+            )}
+          </div>
+          <JourneyReel entries={[...byYear.values()].flat()} />
         </div>
         {!count && <NoMatches clear={clear} />}
         <div className="logs">
@@ -188,7 +197,12 @@ export function Album({ route, filter, photos }: IndexProps & { photos: Photo[] 
             onChange={(caption) => filter({ caption })}
           />
           <div className="filter-row">
-            <Choice label="全部游戏" value={id} options={games} onChange={(id) => filter({ for: id, day: '' })} />
+            <Choice
+              label="全部游戏"
+              value={id}
+              options={games}
+              onChange={(id) => filter({ for: id, day: '' })}
+            />
             <Choice
               label="全部年份"
               value={year}

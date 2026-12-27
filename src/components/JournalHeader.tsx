@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+import { companion } from '../lib/companion'
 import { assetUrl } from '../lib/journal'
 import { labels, type Page } from '../lib/pages'
 
@@ -37,7 +39,9 @@ export function JournalHeader({ view }: { view: Page }) {
         <div className="site-tools">
           <button
             data-switch-light=""
-            aria-label={document.documentElement.dataset.light === 'off' ? '开灯，切换至浅色' : '关灯，切换至深色'}
+            aria-label={
+              document.documentElement.dataset.light === 'off' ? '开灯，切换至浅色' : '关灯，切换至深色'
+            }
           >
             <Icon name="moon" extra="moon" />
             <Icon name="sun" extra="sun" />
@@ -51,11 +55,20 @@ export function JournalHeader({ view }: { view: Page }) {
   )
 }
 export function Footer() {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (canvas.current && toggle.current) void companion(canvas.current, toggle.current)
+  }, [])
   return (
     <footer className="foot">
       <div className="wrap">
         <Logo />
-        <a href="../house.html">互动小屋</a>
+        <canvas data-companion="" ref={canvas} hidden aria-hidden="true" />
+        <button className="foot-cat" type="button" hidden ref={toggle} aria-pressed="true">
+          蛋白鼠标
+        </button>
+        <a href="../#written">最近写的</a>
         <a href="../#calendar">蛋白单机日历</a>
         <a href="https://steamcommunity.com/profiles/76561198256716552/">Steam</a>
         <a href="https://github.com/Llugaes">GitHub</a>
