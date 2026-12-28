@@ -11,7 +11,7 @@ import '../desk/desk.css'
 export function CaseArrival() {
   return (
     <div className="case-arrival" role="status" aria-label="正在拿出游戏盒">
-      <img className="case-token" src={assetUrl('loft/danbai.svg')} alt="" />
+      <img className="case-token" src={assetUrl('loft/danbai-mark.webp')} alt="" />
     </div>
   )
 }
@@ -110,7 +110,7 @@ export function CaseInspector({
       >
         <header>
           <div className="bench-title">
-            <img alt="" width="39" height="36" src={assetUrl('loft/danbai.svg')} />
+            <img alt="" width="39" height="36" src={assetUrl('loft/danbai-mark.webp')} />
             <div>
               <small>
                 {platforms[platform]} <b>✦</b> {mode}

@@ -13,7 +13,7 @@ export function Icon({ name, extra = '' }: { name: string; extra?: string }) {
 export function Logo() {
   return (
     <a className="word" href="../" aria-label="Llugaes 首页">
-      <img src={assetUrl('loft/danbai.svg')} alt="" />
+      <img src={assetUrl('loft/danbai-mark.webp')} alt="" />
       <span>Llugaes</span>
     </a>
   )

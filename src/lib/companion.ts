@@ -20,7 +20,7 @@ export async function companion(canvas: HTMLCanvasElement, button: HTMLButtonEle
       document.head.append(style)
     })
     const [player] = await Promise.all([
-      import(/* @vite-ignore */ new URL('player.js?v=7', base).href),
+      import(/* @vite-ignore */ new URL('player.js?v=11', base).href),
       loaded,
     ])
     if (canvas.isConnected && typeof player.playmate === 'function') player.playmate(canvas, button)
