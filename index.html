@@ -7,6 +7,28 @@
     <meta name="description" content="蛋白的游戏快乐屋。打开 Llugaes 的游戏柜，读评测、翻相册，看看玩到哪儿了。" />
     <meta property="og:image" content="https://llugaes.github.io/game-journal/loft/shelf.webp" />
     <title>游戏柜 · 蛋白的游戏快乐屋</title>
+    <script id="loft-pointer">
+      // Keep only the latest mouse position while the companion module loads.
+      if (matchMedia('(any-pointer: fine) and (forced-colors: none)').matches) {
+        const controller = new AbortController()
+        const options = { passive: true, capture: true, signal: controller.signal }
+        let point
+        const forget = () => { point = undefined }
+        document.addEventListener('pointermove', (e) => {
+          point = e.pointerType === 'mouse' && !e.buttons ? { clientX: e.clientX, clientY: e.clientY } : undefined
+        }, options)
+        document.documentElement.addEventListener('pointerleave', forget, { signal: controller.signal })
+        for (const type of ['blur', 'pagehide', 'resize', 'keydown', 'pointerdown', 'pointercancel', 'visibilitychange'])
+          window.addEventListener(type, forget, options)
+        const timer = setTimeout(() => window.takeLoftPointer?.(), 20000)
+        window.takeLoftPointer = () => {
+          clearTimeout(timer)
+          controller.abort()
+          delete window.takeLoftPointer
+          return point
+        }
+      }
+    </script>
     <link rel="icon" href="/loft/danbai-mark.webp" type="image/webp" />
     <link rel="preload" href="/journal-data.json" as="fetch" crossorigin="anonymous" />
     <link rel="stylesheet" href="/loft/shared.css?v=11" />
