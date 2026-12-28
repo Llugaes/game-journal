@@ -1,5 +1,5 @@
 // The cabinet and the home page share a Pages origin. Keep one set of
-// sprites, one preference, and an entirely optional pointer enhancement.
+// joint animation, one preference, and an entirely optional pointer enhancement.
 let mounted = false
 export async function companion(canvas: HTMLCanvasElement, button: HTMLButtonElement) {
   if (
@@ -20,7 +20,7 @@ export async function companion(canvas: HTMLCanvasElement, button: HTMLButtonEle
       document.head.append(style)
     })
     const [player] = await Promise.all([
-      import(/* @vite-ignore */ new URL('player.js?v=5', base).href),
+      import(/* @vite-ignore */ new URL('player.js?v=7', base).href),
       loaded,
     ])
     if (canvas.isConnected && typeof player.playmate === 'function') player.playmate(canvas, button)
