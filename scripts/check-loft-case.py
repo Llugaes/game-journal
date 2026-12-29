@@ -1,6 +1,7 @@
 """Verify the homepage embed after npm run build -- --base /game-journal/."""
 import mimetypes
 import argparse
+import base64
 import os
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -63,6 +64,7 @@ def messages(page, game, actions):
 def plain(page, frame):
     frame.locator('.mast').wait_for()
     expect(frame.locator('.site-shell')).to_have_count(1)
+    assert frame.locator('html').get_attribute('data-loft-motion') is None
     assert page.evaluate('window.received || []') == []
 
 
@@ -89,6 +91,73 @@ def embed(page, src, game, mode='open', paper=False):
     return frame
 
 
+def check_motion(page, frame):
+    root = frame.locator('html')
+    stage = frame.locator('.bench-stage')
+    spin = frame.locator('.bench-spin')
+    assert root.get_attribute('data-loft-motion') is None
+    expect(spin).to_be_hidden()
+
+    # A jump also sets settled=false before painting once.
+    stage.evaluate("""el=>{
+      window.paints=[]
+      new MutationObserver(entries=>{
+        for(const entry of entries) paints.push(performance.now())
+      }).observe(el,{attributes:true,attributeFilter:['data-settled']})
+    }""")
+
+    def move(name, animated):
+        stage.evaluate('()=>{paints.length=0}')
+        frame.get_by_role('button', name=name, exact=True).click()
+        expect(stage).to_have_attribute('data-settled', 'true', timeout=10000)
+        times = stage.evaluate('()=>paints')
+        assert len(times) >= 2 and (len(times) > 2) == animated, (name, times)
+        if animated:
+            assert times[-1] - times[0] > 200, (name, times)
+
+    page.evaluate("""()=>{
+      const room=document.documentElement
+      room.setAttribute('data-apartment','')
+      room.dataset.motion='on'
+    }""")
+    # The system requests reduced motion and there has been no explicit opt-in.
+    expect(root).to_have_attribute('data-loft-motion', 'off')
+    move('合上盒子', False)
+    page.evaluate("document.documentElement.setAttribute('data-motion-opt-in','')")
+    expect(root).to_have_attribute('data-loft-motion', 'on')
+    expect(spin).to_be_visible()
+    move('打开盒子', True)
+    move('取出光盘', True)
+    move('看看盘底', True)
+    page.evaluate("document.documentElement.dataset.motion='off'")
+    expect(root).to_have_attribute('data-loft-motion', 'off')
+    expect(spin).to_be_hidden()
+    move('放回光盘', False)
+    page.evaluate("document.documentElement.removeAttribute('data-apartment')")
+    expect(root).not_to_have_attribute('data-loft-motion', 'off')
+    assert root.get_attribute('data-loft-motion') is None
+    expect(spin).to_be_hidden()
+    print('PASS live room motion opt-in, animated lid/disc/flip, pause and detach', flush=True)
+
+
+def check_glass(page, frame):
+    # Chromium can fill a dark iframe canvas even when the root, body,
+    # dialog and backdrop all report transparent computed backgrounds.
+    for light in ('off', 'on'):
+        frame.locator('html').evaluate('(root, light)=>root.dataset.light=light', light)
+        png = page.screenshot(clip={'x': 6, 'y': 6, 'width': 4, 'height': 4})
+        rgb = page.evaluate("""async data=>{
+          const img=new Image()
+          img.src='data:image/png;base64,'+data
+          await img.decode()
+          const ctx=document.createElement('canvas').getContext('2d')
+          ctx.drawImage(img,0,0)
+          return Array.from(ctx.getImageData(1,1,1,1).data).slice(0,3)
+        }""", base64.b64encode(png).decode())
+        assert rgb == [65, 96, 80], ('expected the parent #416050 behind the box', light, rgb)
+    print('PASS light and dark pixels match the room behind the iframe', flush=True)
+
+
 def run(browser, evidence):
     page = browser.new_page(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
     page.set_default_timeout(10000)
@@ -112,6 +181,9 @@ def run(browser, evidence):
     expect(page.locator('.bench')).to_have_attribute('data-holding', 'leaf')
     print('PASS direct URL, Escape, native photo link and history', flush=True)
 
+    frame = embed(page, game_url(), CASE)
+    check_glass(page, frame)
+    check_motion(page, frame)
     frame = embed(page, game_url(), CASE)
     if evidence:
         page.screenshot(path=evidence / 'open-1440.png')

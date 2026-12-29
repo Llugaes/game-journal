@@ -567,11 +567,12 @@ html[data-motion='off'] .case-stage :is(.game-case, .case-lid) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bench .bench-spin {
+  html:not([data-loft-motion='on']) .bench .bench-spin {
     display: none;
   }
 }
-html[data-motion='off'] .bench .bench-spin {
+html[data-loft-motion='off'] .bench .bench-spin,
+html[data-motion='off']:not([data-loft-motion]) .bench .bench-spin {
   display: none;
 }
 .paper-model .paper-slip canvas {
@@ -691,6 +692,12 @@ html[data-motion='off'] .bench .bench-spin {
   pointer-events: auto;
 }
 
+/* Keep the iframe's canvas transparent even when the cabinet lights are off.
+   A different root color-scheme can make the browser paint an opaque canvas. */
+html:root[data-case-embed='loft'] {
+  color-scheme: normal;
+  background: transparent;
+}
 :root[data-case-embed='loft'] body,
 .case-inspector[data-embed='loft'],
 .case-inspector[data-embed='loft']::backdrop {

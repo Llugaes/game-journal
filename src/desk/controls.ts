@@ -4,7 +4,10 @@ export type Showing = 'open' | 'box' | 'media' | 'leaf'
 export type Change = { angle: number; out: boolean; leaf: boolean; back: boolean; zoom: number }
 export function control(stage: HTMLElement, initial: Showing, update: (s: Change) => void, onAirClick?: () => void) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  const silent = () => reduce.matches || document.documentElement.dataset.motion === 'off'
+  const silent = () => {
+    const { loftMotion, motion } = document.documentElement.dataset
+    return loftMotion ? loftMotion === 'off' : reduce.matches || motion === 'off'
+  }
   let target =
     initial === 'leaf' ? focusLeaf() : initial === 'media' ? focusMedia() : rest(initial === 'box' ? 0 : 166)
   let current = {
