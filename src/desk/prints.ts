@@ -152,7 +152,7 @@ export async function prints(game: JournalGame, signal: AbortSignal) {
     load(game.boxCover),
     load(game.cover),
     load(first?.src),
-    load('loft/danbai.svg'),
+    load('loft/danbai-mark.webp'),
     load(ps?.scan ? base + '-scan.webp' : undefined),
     load(ps ? base + '.webp' : undefined),
     load(ps?.inkSource ? base + '-ink.webp' : undefined),
@@ -465,6 +465,7 @@ export async function prints(game: JournalGame, signal: AbortSignal) {
     scanned,
     hasArt: !!hero,
     hasPhoto: !!photo,
+    photoId: photo ? first?.id : undefined,
   }
 }
 export type Prints = Awaited<ReturnType<typeof prints>>

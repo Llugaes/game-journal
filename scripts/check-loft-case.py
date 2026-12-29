@@ -188,6 +188,14 @@ def run(browser, evidence):
     if evidence:
         page.screenshot(path=evidence / 'open-1440.png')
     stage = frame.locator('.bench-stage')
+    # An old room never offered a slot. A held click still lifts the disc
+    # for viewing instead of leaving either document in a handoff state.
+    assert stage.get_attribute('data-slot') is None
+    page.mouse.click(901,390,delay=400)
+    expect(frame.locator('.bench')).to_have_attribute('data-holding','media')
+    frame.get_by_role('button', name='放回光盘').click()
+    expect(stage).to_have_attribute('data-settled', 'true')
+    messages(page, CASE, ['ready'])
     box = stage.bounding_box()
     # Drag the visible lid in its opening direction, then use the actual disc hit area.
     angle = frame.get_by_role('slider', name='盒盖角度')
@@ -254,6 +262,36 @@ def run(browser, evidence):
     page.mouse.click(6, 6)
     messages(page, CARD, ['ready', 'insert', 'close'])
     print('PASS direct leaf/Escape and Switch cartridge/outside dialog', flush=True)
+
+    frame = embed(page, game_url(CARD, 'media'), CARD, 'media')
+    stage = frame.locator('.bench-stage')
+    stage.evaluate("""el=>{
+      window.events=[]
+      el.addEventListener('loft:take-out',({detail:d})=>{
+        events.push([d.kind,d.back,d.canvas.width,d.canvas.height])
+        d.follow=phase=>events.push(phase)
+      })
+      el.dispatchEvent(new Event('loft:slot'))
+    }""")
+    expect(stage).to_have_attribute('data-slot','')
+    rect=stage.bounding_box()
+    x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
+    for back in (False,True):
+        if back:
+            frame.get_by_role('button', name='翻到背面').click()
+            expect(stage).to_have_attribute('data-settled','true')
+        page.mouse.move(x,y)
+        page.mouse.down()
+        page.wait_for_timeout(450)
+        page.mouse.move(215,699,steps=4)
+        if not back:page.keyboard.press('Escape')
+        page.mouse.up()
+        events=stage.evaluate('()=>events.splice(0)')
+        assert events[0]==['card',back,768 if back else 550,1014 if back else 660],events
+        assert 'move' in events and events[-1]==('drop' if back else 'cancel'),events
+        expect(frame.locator('.bench')).to_have_attribute('data-holding','media')
+        messages(page,CARD,['ready'])
+    print('PASS legacy held click, same-document print handoff, intact front/back and Escape',flush=True)
 
     frame = insert(page, game_url('absent'))
     messages(page, 'absent', ['error'])

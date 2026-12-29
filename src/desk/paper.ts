@@ -39,6 +39,7 @@ export function paperLens(mount: HTMLDivElement, pages: Prints): Lens {
   item.style.width = mw + 'px'
   item.style.height = mh + 'px'
   return {
+    pages,
     paint({ angle, yaw, pitch, roll, zoom, lift, spin }) {
       const grip = centerAt(angle, w)
       const scale = Math.min(mount.clientHeight / (h * 1.25), mount.clientWidth / ((w + 4 - grip) * 2.37))

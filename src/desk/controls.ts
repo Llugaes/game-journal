@@ -1,4 +1,15 @@
-import { approach, clamp, focusLeaf, focusMedia, rest, type Hit, type Lens, type Pose } from './state'
+import { approach, clamp, dimensions, focusLeaf, focusMedia, rad, rest, type Hit, type Lens, type Pose } from './state'
+
+type Follow = (phase: 'move' | 'drop' | 'cancel', event?: PointerEvent) => void
+type Drag = {
+  x: number
+  y: number
+  id: number
+  hit: Hit
+  mode?: 'move' | 'lid'
+  from: Pose
+  follow?: Follow
+}
 
 export type Showing = 'open' | 'box' | 'media' | 'leaf'
 export type Change = { angle: number; out: boolean; leaf: boolean; back: boolean; zoom: number }
@@ -22,7 +33,9 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
   let lens: Lens | null = null,
     last = 0,
     raf = 0
-  let drag: { x: number; y: number; id: number; hit: Hit; mode?: 'move' | 'lid'; from: Pose } | undefined
+  let drag: Drag | undefined
+  let timer = 0
+  let suppressTap = false
   const buttons = () =>
     update({
       angle: Math.round(target.angle),
@@ -107,19 +120,60 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
     const b = stage.getBoundingClientRect()
     return lens?.hit((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height) || 'air'
   }
+  function disarm() {
+    clearTimeout(timer)
+    timer = 0
+    stage.removeAttribute('data-gripping')
+  }
+  // The room can borrow a print, never the actual mesh or DOM surface.
+  // A quick swipe stays a rotation. An older parent leaves follow unset.
+  function arm(e: PointerEvent, hand: Drag) {
+    if (!onAirClick || !stage.hasAttribute('data-slot') || !lens || entrance || e.ctrlKey || e.metaKey) return
+    const leaf = hand.hit === 'leaf'
+    if (!leaf && hand.hit !== 'media') return
+    if (current.lift === 0 && (current.angle <= 70 || Math.cos(current.yaw * rad) <= 0)) return
+    if (leaf ? target.lift > 0 : target.lift < 0) return
+    const bounds = stage.getBoundingClientRect()
+    stage.style.setProperty('--grip-x', e.clientX - bounds.left + 'px')
+    stage.style.setProperty('--grip-y', e.clientY - bounds.top + 'px')
+    stage.setAttribute('data-gripping', '')
+    timer = window.setTimeout(() => {
+      disarm()
+      if (hand !== drag || !lens || hand.mode || !stage.hasPointerCapture(hand.id) || document.hidden) return
+      const { pages } = lens
+      const back = Math.cos(current.yaw * rad) < 0
+      const detail = {
+        kind: leaf ? 'leaf' : dimensions(pages.platform).card ? 'card' : 'disc',
+        canvas: leaf ? (back ? pages.letter : pages.insert) : back ? pages.reverse : pages.media,
+        photo: leaf ? pages.photoId : undefined,
+        back, x: hand.x, y: hand.y, touch: e.pointerType === 'touch',
+        cancel: () => { if (hand === drag) cancel() },
+        follow: undefined as Follow | undefined,
+      }
+      stage.dispatchEvent(new CustomEvent('loft:take-out', { detail }))
+      if (detail.follow) {
+        hand.follow = detail.follow
+        suppressTap = true
+      }
+    }, 300)
+  }
   const down = (e: PointerEvent) => {
-    if (!e.isPrimary || e.button !== 0 || (!lens && !onAirClick)) return
+    if (drag || !e.isPrimary || e.button !== 0 || (!lens && !onAirClick)) return
+    suppressTap = false
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, hit: point(e), from: { ...target } }
     stage.setPointerCapture(e.pointerId)
     stage.classList.add('is-held')
+    arm(e, drag)
   }
   const move = (e: PointerEvent) => {
     if (!drag || drag.id !== e.pointerId) return
+    if (drag.follow) return drag.follow('move', e)
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
     const pixels = Math.max(220, Math.min(stage.clientWidth, stage.clientHeight))
     if (!drag.mode) {
-      if (Math.hypot(dx, dy) < 5) return
+      if (Math.hypot(dx, dy) < (timer && e.pointerType === 'touch' ? 10 : 5)) return
+      disarm()
       const grip = drag.hit === 'lid' || drag.hit === 'leaf'
       const forward = Math.cos((drag.from.yaw * Math.PI) / 180) > 0.32
       const toward = drag.from.angle < 30 ? dx < 0 : drag.from.angle > 150 ? dx > 0 : true
@@ -139,15 +193,21 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
   }
   const cancel = (e?: PointerEvent) => {
     if (!drag || (e && e.pointerId !== drag.id)) return
+    disarm()
+    const { follow, id } = drag
     if (drag.mode === 'lid') hinge(drag.from.angle)
     drag = undefined
     stage.classList.remove('is-held')
+    if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id)
+    follow?.('cancel')
   }
   const end = (e: PointerEvent) => {
     if (!drag || drag.id !== e.pointerId) return
-    const { mode, hit } = drag
+    disarm()
+    const { mode, hit, follow } = drag
     drag = undefined
     stage.classList.remove('is-held')
+    if (follow) return follow('drop', e)
     if (mode === 'lid') {
       if (target.angle < 28) hinge(0)
       else if (target.angle > 152) hinge(180)
@@ -169,6 +229,7 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
   const scroll = (e: WheelEvent) => {
     if (e.ctrlKey || e.metaKey) return
     e.preventDefault()
+    if (drag?.follow) return
     zoom(-clamp(e.deltaY * (e.deltaMode === 1 ? 0.013 : 0.0014), -0.2, 0.2))
   }
   const key = (e: KeyboardEvent) => {
@@ -199,6 +260,31 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
   const onBlur = () => cancel()
   const flags = new AbortController()
   const { signal } = flags
+  if (onAirClick) {
+    const consume = (e: Event) => {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    stage.addEventListener('contextmenu', e => { if (timer || drag?.follow) consume(e) }, { signal })
+    // Cancelling outside the stage may retarget a synthetic click to the
+    // surrounding dialog. Never let that second event put the case away.
+    document.addEventListener('pointerdown', e => { if (e.isPrimary && !drag) suppressTap = false }, { capture: true, signal })
+    document.addEventListener('click', e => { if (suppressTap && e.detail) consume(e) }, { capture: true, signal })
+    stage.addEventListener('touchend', e => { if (suppressTap) consume(e) }, { passive: false, signal })
+    window.addEventListener('keydown', e => {
+      if (!drag?.follow || e.ctrlKey || e.metaKey || e.altKey) return
+      consume(e)
+      if (e.key === 'Escape') cancel()
+    }, { capture: true, signal })
+    document.addEventListener('cancel', e => {
+      if (!drag?.follow) return
+      consume(e)
+      cancel()
+    }, { capture: true, signal })
+    window.addEventListener('resize', onBlur, { signal })
+    window.addEventListener('pagehide', onBlur, { signal })
+    document.addEventListener('visibilitychange', () => { if (document.hidden) cancel() }, { signal })
+  }
   stage.addEventListener('pointerdown', down, { signal })
   stage.addEventListener('pointermove', move, { signal })
   stage.addEventListener('pointerup', end, { signal })
@@ -220,10 +306,12 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
     zoom,
     spin,
     use(next: Lens | null) {
+      cancel()
       lens = next
       redraw()
     },
     dispose() {
+      cancel()
       lens = null
       resize.disconnect()
       flags.abort()

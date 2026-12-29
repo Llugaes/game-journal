@@ -40,6 +40,7 @@ export function CaseInspector({
     zoom: 100,
   })
   const [finish, setFinish] = useState<Finish>('loading')
+  const [dock, setDock] = useState(false)
   const [reload, again] = useState(0)
   const platform = platformOf(game)
   const card = dimensions(platform).card
@@ -60,6 +61,8 @@ export function CaseInspector({
   useEffect(() => {
     const el = stage.current!
     const actions = control(el, initial, setState, closeOnAirClick)
+    const connected = () => setDock(true)
+    if (embed) el.addEventListener('loft:slot', connected)
     grip.current = actions
     let dispose: (() => void) | undefined
     let stopped = false
@@ -77,11 +80,12 @@ export function CaseInspector({
       })
     return () => {
       stopped = true
+      el.removeEventListener('loft:slot', connected)
       grip.current = null
       actions.dispose()
       dispose?.()
     }
-  }, [game, initial, reload, closeOnAirClick])
+  }, [game, initial, reload, closeOnAirClick, embed])
   const ready = finish !== 'error' && finish !== 'loading'
   const failed = finish === 'error'
   useEffect(() => {
@@ -101,6 +105,10 @@ export function CaseInspector({
   }
   const closeLabel = state.out ? '收好合盖' : state.angle > 90 ? '合上盒子' : '打开盒子'
   const canInsert = embed && state.out && !state.leaf
+  const transferable = dock && ready && (state.out || (state.angle > 90 && !state.back))
+  const hint = state.leaf ? '按住夹页拖回客厅' : state.out
+    ? '轻拖旋转，按住' + media + '拖进主机'
+    : '轻点取出，按住' + media + '拖进主机'
   const mode = state.leaf
     ? '游历夹页'
     : finish === 'paper'
@@ -149,9 +157,11 @@ export function CaseInspector({
           <div
             ref={stage}
             className="bench-stage"
+            data-slot={dock ? '' : undefined}
             role="group"
             tabIndex={0}
-            aria-label="拖动旋转，方向键转动，空格开合，回车取放，P 抽出夹页，F 翻面，Home 复位"
+            aria-label={'拖动旋转，方向键转动，空格开合，回车取放，P 抽出夹页，F 翻面，Home 复位' +
+              (transferable ? '。' + hint : '')}
           />
           {finish === 'loading' && <CaseArrival />}
           {finish === 'error' && (
@@ -184,7 +194,7 @@ export function CaseInspector({
                 抽出夹页
               </button>
             ) : null}
-            {state.leaf
+            {transferable ? <span className="bench-pass">{hint}</span> : state.leaf
               ? '夹页上印着这次游历的记录'
               : !ready
                 ? ''

@@ -1,4 +1,5 @@
 import type { Platform } from '../lib/journal'
+import type { Prints } from './prints'
 
 export const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 export const rad = Math.PI / 180
@@ -29,7 +30,12 @@ export type Pose = {
   lift: number
   spin: number
 }
-export type Lens = { paint: (pose: Pose) => void; hit: (x: number, y: number) => Hit; dispose: () => void }
+export type Lens = {
+  pages: Prints
+  paint: (pose: Pose) => void
+  hit: (x: number, y: number) => Hit
+  dispose: () => void
+}
 export const rest = (angle: number): Pose => ({
   angle,
   yaw: angle < 90 ? 19 : -13,

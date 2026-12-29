@@ -341,6 +341,7 @@ export function createModel(
   let destroyed = false
   canvas.addEventListener('webglcontextlost', onLoss)
   return {
+    pages,
     paint(state) {
       if (destroyed) return
       const { angle, yaw, pitch, roll: twist, zoom, spin } = state
@@ -432,6 +433,12 @@ export function createModel(
       const held = piece.parent === view ? piece : paper
       const targets = shellGroup.visible ? [held, shellGroup] : [held]
       const direct = ray.intersectObjects(targets, true)[0]
+      if (!direct && !card && held === piece && !shellGroup.visible) {
+        // The hub is an actual hole. A finger pressing its centre should
+        // still be able to pick up the disc, including from the silver side.
+        const center = piece.getWorldPosition(probe)
+        if (ray.ray.distanceToPoint(center) < piece.getWorldScale(new Vector3()).x * 7.6) return 'media'
+      }
       let which: Object3D | undefined = direct?.object
       while (which && !which.userData.hit) which = which.parent ?? undefined
       if (which === tray || which === shellGroup) {
