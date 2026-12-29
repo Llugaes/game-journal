@@ -3,10 +3,11 @@ import { JournalHeader, Footer } from './components/JournalHeader'
 import { GameDetail } from './components/GameDetail'
 import { GameShelf } from './components/GameShelf'
 import { Journey, Album } from './components/Archive'
-import { gameHref, assetUrl } from './lib/journal'
+import { gameHref } from './lib/journal'
+import { useJournal } from './lib/useJournal'
 import { CaseArrival } from './components/CaseInspector'
 import { articleIndex, collect, pageOf, hrefFor, labels, type Filters, type Page } from './lib/pages'
-import type { JournalData, JournalGame } from './types'
+import type { JournalGame } from './types'
 
 type ReturnPlace = { inspectButton?: boolean; y: number; href?: string; anchor?: number; opened?: number[] }
 type Navigation = { from?: Page; place?: ReturnPlace; photo?: boolean; inspect?: boolean }
@@ -36,8 +37,7 @@ const getRoute = () => new URLSearchParams(location.hash.slice(1))
 const stateOf = (): Navigation => history.state || {}
 
 export default function App() {
-  const [journal, setJournal] = useState<JournalData>({ games: [] })
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const { journal, state } = useJournal()
   const [route, setRoute] = useState(getRoute)
   const position = useRef<'open' | 'back' | 'stay'>('open')
   const view = pageOf(route)
@@ -45,28 +45,6 @@ export default function App() {
   const archive = useMemo(() => collect(journal.games), [journal])
 
   useEffect(() => {
-    const ctl = new AbortController()
-    const timer = window.setTimeout(() => ctl.abort('timeout'), 12000)
-    fetch(assetUrl('journal-data.json'), { signal: ctl.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('加载失败')
-        return response.json()
-      })
-      .then((payload: JournalData) => {
-        if (
-          !Array.isArray(payload.games) ||
-          payload.games.some(
-            (g) => !g.id || !g.title || !Array.isArray(g.notes) || !Array.isArray(g.categories)
-          )
-        )
-          throw new Error('数据格式错误')
-        setJournal(payload)
-        setState('ready')
-      })
-      .catch(() => {
-        if (ctl.signal.reason !== 'unmounted') setState('error')
-      })
-      .finally(() => clearTimeout(timer))
     const original = history.scrollRestoration
     history.scrollRestoration = 'manual'
     const onPop = () => {
@@ -76,8 +54,6 @@ export default function App() {
     }
     window.addEventListener('popstate', onPop)
     return () => {
-      clearTimeout(timer)
-      ctl.abort('unmounted')
       history.scrollRestoration = original
       window.removeEventListener('popstate', onPop)
     }

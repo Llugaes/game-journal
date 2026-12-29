@@ -1,5 +1,5 @@
 import { useModal } from '../lib/useModal'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import type { JournalGame } from '../types'
 import { hrefFor } from '../lib/pages'
 import { platformOf, platforms, assetUrl, reviewsOf } from '../lib/journal'
@@ -7,6 +7,8 @@ import { dimensions } from '../desk/state'
 import { control, type Change, type Grip, type Showing } from '../desk/controls'
 import type { Finish } from '../desk/load'
 import '../desk/desk.css'
+
+export type ReportCaseEvent = (...event: ['ready' | 'error' | 'close' | 'insert'] | ['photo' | 'read', string]) => void
 
 export function CaseArrival() {
   return (
@@ -20,10 +22,12 @@ export function CaseInspector({
   game,
   initial,
   close,
+  embed,
 }: {
   game: JournalGame
   initial: Showing
   close: () => void
+  embed?: ReportCaseEvent
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -51,10 +55,11 @@ export function CaseInspector({
           read: String(reviewIndex),
           post: reviewsOf(game)[reviewIndex].id || '',
         })
+  const closeOnAirClick = embed ? close : undefined
   useModal(dialog)
   useEffect(() => {
     const el = stage.current!
-    const actions = control(el, initial, setState)
+    const actions = control(el, initial, setState, closeOnAirClick)
     grip.current = actions
     let dispose: (() => void) | undefined
     let stopped = false
@@ -76,9 +81,26 @@ export function CaseInspector({
       actions.dispose()
       dispose?.()
     }
-  }, [game, initial, reload])
+  }, [game, initial, reload, closeOnAirClick])
   const ready = finish !== 'error' && finish !== 'loading'
+  const failed = finish === 'error'
+  useEffect(() => {
+    if (!embed) return
+    if (failed) embed('error')
+    if (ready) {
+      // The controls and the first render of the lens must both be available.
+      const frame = requestAnimationFrame(() => embed('ready'))
+      return () => cancelAnimationFrame(frame)
+    }
+  }, [embed, failed, ready])
+
+  function follow(e: MouseEvent<HTMLAnchorElement>, action: 'photo' | 'read', href: string) {
+    if (!embed || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+    e.preventDefault()
+    embed(action, href)
+  }
   const closeLabel = state.out ? '收好合盖' : state.angle > 90 ? '合上盒子' : '打开盒子'
+  const canInsert = embed && state.out && !state.leaf
   const mode = state.leaf
     ? '游历夹页'
     : finish === 'paper'
@@ -91,6 +113,7 @@ export function CaseInspector({
   return (
     <dialog
       className="case-inspector"
+      data-embed={embed ? 'loft' : undefined}
       ref={dialog}
       aria-label={game.title + ' · 拿起来看'}
       onCancel={(e) => {
@@ -106,7 +129,7 @@ export function CaseInspector({
         data-mode={finish}
         data-out={state.out}
         data-holding={state.leaf ? 'leaf' : state.out ? 'media' : state.angle < 90 ? 'box' : 'open'}
-        style={{ '--room': 'url("' + assetUrl('loft/shelf-small.webp') + '")' } as CSSProperties}
+        style={embed ? undefined : ({ '--room': 'url("' + assetUrl('loft/shelf-small.webp') + '")' } as CSSProperties)}
       >
         <header>
           <div className="bench-title">
@@ -176,12 +199,18 @@ export function CaseInspector({
                       : '向左拖开盒盖，拖动空白处旋转'}
           </div>
           <div className="bench-row">
-            <button type="button" onClick={() => grip.current?.toggle()} disabled={!ready}>
-              {closeLabel}
-            </button>
+            {canInsert ? (
+              <button type="button" className="bench-primary" onClick={() => embed('insert')} disabled={!ready}>
+                放进主机
+              </button>
+            ) : (
+              <button type="button" onClick={() => grip.current?.toggle()} disabled={!ready}>
+                {closeLabel}
+              </button>
+            )}
             <button
               type="button"
-              className="bench-primary"
+              className={canInsert ? undefined : 'bench-primary'}
               onClick={() => grip.current?.take()}
               disabled={!ready}
             >
@@ -195,8 +224,16 @@ export function CaseInspector({
           <div className="bench-angle">
             {state.leaf && (
               <>
-                {photo && <a href={photo}>看这张截图 ↗</a>}
-                {story && <a href={story}>读评测 ↗</a>}
+                {photo && (
+                  <a href={photo} onClick={(e) => follow(e, 'photo', photo)}>
+                    看这张截图 ↗
+                  </a>
+                )}
+                {story && (
+                  <a href={story} onClick={(e) => follow(e, 'read', story)}>
+                    读评测 ↗
+                  </a>
+                )}
               </>
             )}
             {!state.out && (

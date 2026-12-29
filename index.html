@@ -46,7 +46,16 @@
       // The first paint precedes the React bundle on a cold visit.
       {
         const target = new URLSearchParams(location.hash.slice(1))
-        if (target.has('game') && target.has('inspect')) document.getElementById('case-start').hidden = false
+        let loftCase = false
+        if (target.has('game') && parent !== window && new URLSearchParams(location.search).get('embed') === 'loft') {
+          try {
+            loftCase = parent.location.origin === location.origin
+          } catch {
+            // An external embed uses the ordinary journal.
+          }
+        }
+        if (loftCase) document.documentElement.dataset.caseEmbed = 'loft'
+        else if (target.has('game') && target.has('inspect')) document.getElementById('case-start').hidden = false
       }
     </script>
     <script type="module" src="/src/main.tsx"></script>

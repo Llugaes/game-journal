@@ -2,7 +2,7 @@ import { approach, clamp, focusLeaf, focusMedia, rest, type Hit, type Lens, type
 
 export type Showing = 'open' | 'box' | 'media' | 'leaf'
 export type Change = { angle: number; out: boolean; leaf: boolean; back: boolean; zoom: number }
-export function control(stage: HTMLElement, initial: Showing, update: (s: Change) => void) {
+export function control(stage: HTMLElement, initial: Showing, update: (s: Change) => void, onAirClick?: () => void) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const silent = () => reduce.matches || document.documentElement.dataset.motion === 'off'
   let target =
@@ -105,7 +105,7 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
     return lens?.hit((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height) || 'air'
   }
   const down = (e: PointerEvent) => {
-    if (!e.isPrimary || e.button !== 0 || !lens) return
+    if (!e.isPrimary || e.button !== 0 || (!lens && !onAirClick)) return
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, hit: point(e), from: { ...target } }
     stage.setPointerCapture(e.pointerId)
     stage.classList.add('is-held')
@@ -123,6 +123,7 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
       drag.mode =
         grip && forward && toward && !target.lift && Math.abs(dx) > 1.35 * Math.abs(dy) ? 'lid' : 'move'
     }
+    if (!lens) return
     const from = drag.from
     if (drag.mode === 'lid') {
       hinge(from.angle - (dx / pixels) * 336, true)
@@ -148,6 +149,10 @@ export function control(stage: HTMLElement, initial: Showing, update: (s: Change
       if (target.angle < 28) hinge(0)
       else if (target.angle > 152) hinge(180)
     } else if (!mode) {
+      if (hit === 'air' && onAirClick) {
+        onAirClick()
+        return
+      }
       if (target.lift) {
         flip()
         return

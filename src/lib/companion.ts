@@ -13,7 +13,7 @@ export async function companion(canvas: HTMLCanvasElement, button: HTMLButtonEle
   // Same module graph as the home page. Fetch its nested imports in parallel
   // so a cold visit does not need four network round trips for the first paw.
   if (!matchMedia('(forced-colors: active)').matches) {
-    for (const name of ['sprites.js?v=11', 'arrival.js?v=7', 'coat.js?v=11']) {
+    for (const name of ['sprites.js?v=12', 'arrival.js?v=7', 'coat.js?v=12']) {
       const link = document.createElement('link')
       link.rel = 'modulepreload'
       link.href = new URL(name, base).href
@@ -30,7 +30,7 @@ export async function companion(canvas: HTMLCanvasElement, button: HTMLButtonEle
       document.head.append(style)
     })
     const [player] = await Promise.all([
-      import(/* @vite-ignore */ new URL('player.js?v=12', base).href),
+      import(/* @vite-ignore */ new URL('player.js?v=14', base).href),
       loaded,
     ])
     if (canvas.isConnected && typeof player.playmate === 'function') player.playmate(canvas, button)

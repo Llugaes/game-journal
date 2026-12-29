@@ -690,3 +690,32 @@ html[data-motion='off'] .bench .bench-spin {
 .paper-model .paper-plastic {
   pointer-events: auto;
 }
+
+:root[data-case-embed='loft'] body,
+.case-inspector[data-embed='loft'],
+.case-inspector[data-embed='loft']::backdrop {
+  background: transparent;
+}
+.loft-case-loading {
+  position: fixed;
+  inset: 0;
+}
+.case-inspector[data-embed='loft'] {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.case-inspector[data-embed='loft']::backdrop {
+  backdrop-filter: none;
+}
+.case-inspector[data-embed='loft'] .bench::before,
+.case-inspector[data-embed='loft'] .bench::after,
+.case-inspector[data-embed='loft'] .bench-field::before {
+  content: none;
+}
+.case-inspector[data-embed='loft'] .bench {
+  pointer-events: none;
+}
+.case-inspector[data-embed='loft'] :is(.bench-stage, button, a, input) {
+  pointer-events: auto;
+}
